@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大衛王朝：估下一任王（直落南國亡國）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0a0f1c;
+      --bg-mid: #111b33;
+      --bg-light: #16213e;
+      --gold: #f5c542;
+      --gold-bright: #fde047;
+      --blue-left: #0284c7;
+      --red-right: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 15%, var(--bg-light) 0%, var(--bg-mid) 48%, var(--bg-dark) 100%);
+      color: #ffffff;
+    }
+
+    /* 星空與彩帶畫布 */
+    #starCanvas, #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #starCanvas { z-index: 0; }
+    #confettiCanvas { z-index: 50; }
+
+    /* 頂部聖殿金光 */
+    .temple-glow {
+      position: fixed;
+      top: -140px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 780px;
+      height: 360px;
+      background: radial-gradient(ellipse at center, rgba(245, 197, 66, 0.24) 0%, rgba(245, 197, 66, 0.06) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 1;
+      animation: breathe 5.5s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+    }
+
+    /* 畫面切換 */
+    .screen {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .hidden-screen {
+      display: none !important;
+    }
+
+    /* 動畫 */
+    @keyframes fadeDown {
+      0% { opacity: 0; transform: translateY(-22px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes slideLeft {
+      0% { opacity: 0; transform: translateX(-48px) scale(0.95); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes slideRight {
+      0% { opacity: 0; transform: translateX(48px) scale(0.95); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(1.8) rotate(-14deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+    }
+    @keyframes urgentPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 18px rgba(239, 68, 68, 0.7); }
+      50% { transform: scale(1.12); box-shadow: 0 0 42px rgba(239, 68, 68, 1); }
+    }
+    @keyframes urgentBorder {
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); }
+      50% { box-shadow: inset 0 0 54px 12px rgba(239, 68, 68, 0.45); }
+    }
+
+    .anim-down { animation: fadeDown 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-left { animation: slideLeft 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-right { animation: slideRight 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-pop { animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .urgent-timer { animation: urgentPulse 0.6s ease-in-out infinite; }
+    .urgent-frame { animation: urgentBorder 0.6s ease-in-out infinite; }
+
+    /* 左右選邊站大卡片 */
+    .side-card {
+      position: relative;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.42s ease,
+                  filter 0.42s ease,
+                  box-shadow 0.42s ease,
+                  border-color 0.3s ease;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .card-blue {
+      background: linear-gradient(145deg, rgba(14, 116, 214, 0.92), rgba(7, 52, 118, 0.97));
+      border: 4px solid rgba(125, 211, 252, 0.6);
+      box-shadow: 0 18px 45px rgba(2, 132, 199, 0.35), inset 0 2px 24px rgba(255, 255, 255, 0.16);
+    }
+
+    .card-red {
+      background: linear-gradient(145deg, rgba(220, 48, 38, 0.92), rgba(132, 22, 22, 0.97));
+      border: 4px solid rgba(253, 164, 175, 0.6);
+      box-shadow: 0 18px 45px rgba(220, 38, 38, 0.35), inset 0 2px 24px rgba(255, 255, 255, 0.16);
+    }
+
+    .card-blue:hover:not(.locked), .card-red:hover:not(.locked) {
+      transform: translateY(-4px) scale(1.012);
+    }
+
+    .card-correct {
+      transform: scale(1.04) !important;
+      border-color: var(--gold-bright) !important;
+      box-shadow: 0 0 60px rgba(245, 197, 66, 0.85), 0 0 120px rgba(245, 197, 66, 0.42), inset 0 0 35px rgba(255, 255, 255, 0.35) !important;
+      z-index: 20;
+    }
+
+    .card-wrong {
+      transform: scale(0.92) !important;
+      opacity: 0.35 !important;
+      filter: grayscale(0.8) brightness(0.6) !important;
+      border-color: rgba(239, 68, 68, 0.6) !important;
+    }
+
+    .correct-badge {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1f1300;
+      font-weight: 900;
+      padding: 0.45rem 1.35rem;
+      border-radius: 9999px;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.65);
+      animation: popIn 0.35s ease forwards;
+    }
+
+    /* 君王評價浮現區塊 */
+    .king-comment-reveal {
+      animation: commentSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes commentSlideUp {
+      0% { opacity: 0; transform: translateY(20px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 評價標籤色系 */
+    .tag-good {
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: #ffffff;
+      border: 2px solid #6ee7b7;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.45);
+    }
+    .tag-evil {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #ffffff;
+      border: 2px solid #fca5a5;
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.45);
+    }
+    .tag-mixed {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #ffffff;
+      border: 2px solid #fde68a;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.45);
+    }
+    .tag-special {
+      background: linear-gradient(135deg, #a21caf, #701a75);
+      color: #ffffff;
+      border: 2px solid #f0abfc;
+      box-shadow: 0 4px 16px rgba(192, 38, 211, 0.45);
+    }
+
+    .eliminated-stamp {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 4, 4, 0.38);
+      backdrop-filter: blur(2px);
+      animation: stampSlam 0.32s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    /* 帝王金按鈕 */
+    .btn-gold {
+      background: linear-gradient(135deg, #fde68a 0%, #f5c542 52%, #d97706 100%);
+      color: #1c1000;
+      box-shadow: 0 10px 28px rgba(245, 197, 66, 0.42), inset 0 2px 6px rgba(255, 255, 255, 0.65);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 36px rgba(245, 197, 66, 0.72);
+      filter: brightness(1.06);
+    }
+    .btn-gold:active {
+      transform: scale(0.97);
+    }
+
+    /* 隱藏時間軸捲軸但可橫向自動滾動 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 倒數條 */
+    .progress-fill {
+      transition: width 0.1s linear, background-color 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+  <!-- 背景星空與前景彩帶畫布 -->
+  <canvas id="starCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="temple-glow"></div>
+  <div id="urgentFrame" class="fixed inset-0 pointer-events-none z-30"></div>
+
+  <!-- ========== 開始畫面 (Intro Screen) ========== -->
+  <section id="introScreen" class="screen items-center justify-center px-8 text-center">
+    <!-- 帝王皇冠 SVG -->
+    <div class="mb-4 animate-pulse">
+      <svg class="w-24 h-24 lg:w-28 lg:h-28 mx-auto drop-shadow-[0_0_28px_rgba(245,197,66,0.9)]" viewBox="0 0 100 100" fill="none">
+        <path d="M12 74 L20 30 L38 50 L50 18 L62 50 L80 30 L88 74 Z" fill="url(#crownGrad)" stroke="#FEF08A" stroke-width="3" stroke-linejoin="round" />
+        <rect x="14" y="76" width="72" height="10" rx="5" fill="#F5C542" />
+        <circle cx="20" cy="27" r="5" fill="#FEF08A" />
+        <circle cx="50" cy="14" r="6" fill="#FEF08A" />
+        <circle cx="80" cy="27" r="5" fill="#FEF08A" />
+        <defs>
+          <linearGradient id="crownGrad" x1="50" y1="18" x2="50" y2="74" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#FEF08A" />
+            <stop offset="0.55" stop-color="#F5C542" />
+            <stop offset="1" stop-color="#B45309" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="inline-block px-6 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/45 text-amber-200 font-bold tracking-widest text-xl mb-4">
+      團契聚會終極挑戰 • 16:9 LED Wall 專用版
+    </div>
+
+    <h1 class="text-6xl lg:text-8xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-yellow-300 to-amber-500 drop-shadow-[0_6px_30px_rgba(245,197,66,0.48)] leading-tight mb-5">
+      大衛王朝：估下一任王
+    </h1>
+    <p class="text-3xl lg:text-4xl font-black text-white/95 tracking-wider mb-8">
+      直落南國亡國・全 <span class="text-amber-300">21</span> 任王終極選邊站
+    </p>
+
+    <div class="max-w-4xl bg-slate-900/70 border border-amber-300/35 rounded-3xl px-10 py-6 mb-9 backdrop-blur-md shadow-2xl">
+      <p class="text-2xl lg:text-3xl font-bold text-slate-100 leading-relaxed">
+        從 <span class="text-amber-300 font-black">大衛王</span> 開始，每題限時 <span class="text-amber-300 font-black">20 秒</span><br />
+        站往 <span class="text-sky-300 font-black">左側藍色陣營</span> 或 <span class="text-rose-300 font-black">右側紅色陣營</span>，錯的一方淘汰！
+      </p>
+    </div>
+
+    <button id="startBtn" class="btn-gold text-3xl lg:text-4xl font-black px-16 py-6 rounded-full tracking-wider">
+      ▶ 開始遊戲 (Space)
+    </button>
+
+    <div class="mt-8 flex flex-wrap justify-center gap-3 text-base text-slate-300/90">
+      <span class="px-3.5 py-1.5 rounded-lg bg-white/10 border border-white/15"><kbd class="font-black text-amber-300">Space / Enter</kbd> 開始／揭曉／下一題</span>
+      <span class="px-3.5 py-1.5 rounded-lg bg-white/10 border border-white/15"><kbd class="font-black text-amber-300">N / →</kbd> 下一題</span>
+      <span class="px-3.5 py-1.5 rounded-lg bg-white/10 border border-white/15"><kbd class="font-black text-amber-300">R</kbd> 重新開始（自動換邊）</span>
+      <span class="px-3.5 py-1.5 rounded-lg bg-white/10 border border-white/15"><kbd class="font-black text-amber-300">M</kbd> 靜音</span>
+      <span class="px-3.5 py-1.5 rounded-lg bg-white/10 border border-white/15"><kbd class="font-black text-amber-300">F</kbd> 全螢幕</span>
+    </div>
+    <div id="introRoundBadge" class="mt-4 px-4 py-1 rounded-full bg-white/5 border border-amber-300/30 text-sm font-bold text-amber-200/80 tracking-wider">
+      隨機左右配置
+    </div>
+  </section>
+
+  <!-- ========== 遊戲主畫面 (Game Screen) ========== -->
+  <section id="gameScreen" class="screen hidden-screen p-4 lg:p-6 gap-3.5">
+    <!-- 頂部狀態列 -->
+    <header class="bg-slate-900/80 border border-amber-300/25 rounded-3xl px-5 lg:px-7 py-3 backdrop-blur-md shadow-2xl flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-4">
+        <!-- 左：題數 -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-2xl">
+            👑
+          </div>
+          <div>
+            <div class="text-xs font-bold tracking-widest text-amber-200/80">猶大王朝世系</div>
+            <div id="questionCounter" class="text-2xl lg:text-3xl font-black text-white leading-none">
+              第 <span class="text-amber-300">1</span> / 21 任王
+            </div>
+          </div>
+        </div>
+
+        <!-- 中：20秒倒數計時器 -->
+        <div class="flex-1 max-w-3xl flex items-center gap-4">
+          <div id="timerBadge" class="w-16 h-16 lg:w-20 lg:h-20 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 text-slate-950 flex flex-col items-center justify-center font-black shadow-[0_0_24px_rgba(245,197,66,0.55)] shrink-0">
+            <span id="timerNumber" class="text-3xl lg:text-4xl leading-none">20</span>
+            <span class="text-[11px] font-bold leading-none mt-0.5">秒</span>
+          </div>
+          <div class="flex-1 flex flex-col gap-1.5">
+            <div class="flex justify-between items-center text-sm lg:text-base font-bold">
+              <span id="timerStatus" class="text-slate-200">準備就緒・請選邊站！</span>
+              <span class="text-amber-300/90" id="phaseLabel">倒數中</span>
+            </div>
+            <div class="w-full h-5 bg-slate-800 rounded-full overflow-hidden border border-white/20 p-0.5">
+              <div id="timerBar" class="progress-fill h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-yellow-400" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：功能按鈕 -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="muteBtn" title="靜音/開啟音效 (M)" class="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xl font-bold transition">
+            🔊
+          </button>
+          <button id="fullscreenBtn" title="全螢幕 (F)" class="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xl font-bold transition">
+            ⛶
+          </button>
+        </div>
+      </div>
+
+      <!-- 君王時間軸進度條（小膠囊） -->
+      <div id="timelineBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <!-- 由 JS 動態產生 -->
+      </div>
+    </header>
+
+    <!-- 中央題目區 -->
+    <div id="questionBox" class="bg-slate-900/75 border-2 border-amber-300/40 rounded-3xl px-8 py-4 lg:py-5 text-center shadow-2xl backdrop-blur-md">
+      <div class="text-lg lg:text-xl font-bold text-amber-200/90 tracking-widest mb-1">
+        下一任王是誰？
+      </div>
+      <h2 id="currentKingText" class="text-4xl lg:text-6xl font-black tracking-wide text-white drop-shadow">
+        目前在位：<span class="text-amber-300">大衛</span>
+      </h2>
+    </div>
+
+    <!-- 左右兩大選邊站區塊 -->
+    <main class="flex-1 grid grid-cols-2 gap-5 lg:gap-7 min-h-0">
+      <!-- 左側藍色陣營 -->
+      <div id="cardLeft" class="side-card card-blue rounded-[2.2rem] p-6 lg:p-10 flex flex-col items-center justify-center text-center">
+        <div class="absolute top-5 left-6 px-4 py-1.5 rounded-full bg-white/20 border border-white/40 text-lg lg:text-2xl font-black tracking-widest text-white">
+          ◀ 左邊陣營
+        </div>
+        <div id="textLeft" class="text-5xl lg:text-7xl font-black text-white leading-tight drop-shadow-[0_6px_18px_rgba(0,0,0,0.4)] px-4">
+          所羅門
+        </div>
+        <div id="commentLeft" class="hidden mt-5 w-full max-w-xl px-5 py-3.5 rounded-2xl bg-slate-950/80 border border-white/25 backdrop-blur-md shadow-2xl"></div>
+        <div id="stampLeft" class="hidden"></div>
+      </div>
+
+      <!-- 右側紅色陣營 -->
+      <div id="cardRight" class="side-card card-red rounded-[2.2rem] p-6 lg:p-10 flex flex-col items-center justify-center text-center">
+        <div class="absolute top-5 right-6 px-4 py-1.5 rounded-full bg-white/20 border border-white/40 text-lg lg:text-2xl font-black tracking-widest text-white">
+          右邊陣營 ▶
+        </div>
+        <div id="textRight" class="text-5xl lg:text-7xl font-black text-white leading-tight drop-shadow-[0_6px_18px_rgba(0,0,0,0.4)] px-4">
+          押沙龍
+        </div>
+        <div id="commentRight" class="hidden mt-5 w-full max-w-xl px-5 py-3.5 rounded-2xl bg-slate-950/80 border border-white/25 backdrop-blur-md shadow-2xl"></div>
+        <div id="stampRight" class="hidden"></div>
+      </div>
+    </main>
+
+    <!-- 底部極簡操作提示列與歷史註解 -->
+    <footer class="flex items-center justify-between gap-4">
+      <div id="noteBox" class="flex-1 bg-slate-900/85 border-2 border-amber-300/45 rounded-2xl px-6 py-3.5 backdrop-blur-md shadow-xl flex items-center gap-3.5 min-h-[68px]">
+        <span class="text-3xl shrink-0">📜</span>
+        <p id="noteText" class="text-lg lg:text-2xl font-bold text-amber-100 leading-snug">
+          <span class="text-amber-300">快捷鍵：</span>Space/Enter 揭曉或下一題｜N/→ 下一題｜R 重新開始（重新隨機配置）｜M 靜音｜F 全螢幕
+        </p>
+        <span id="gameRoundBadge" class="ml-auto shrink-0 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-xs font-bold text-amber-200/90 whitespace-nowrap">
+          隨機左右配置
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="restartQuickBtn" class="px-5 py-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-lg lg:text-xl font-bold transition whitespace-nowrap">
+          ↺ 重開 (R)
+        </button>
+        <button id="actionBtn" class="btn-gold text-xl lg:text-2xl font-black px-8 lg:px-10 py-4 rounded-2xl whitespace-nowrap">
+          ✨ 揭曉答案 (Space)
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ========== 通關結尾畫面 (Finish Screen: 完整世系表總回顧) ========== -->
+  <section id="finishScreen" class="screen hidden-screen p-5 lg:p-7 items-center justify-between gap-4 text-center">
+    <div class="shrink-0">
+      <div class="inline-block px-5 py-1 rounded-full bg-amber-400/20 border border-amber-300/45 text-amber-200 font-bold tracking-widest text-lg mb-2">
+        🏆 21 任王全數通關・直落主前 586 年巴比倫破城亡國
+      </div>
+      <h1 class="text-4xl lg:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-yellow-300 to-amber-500 drop-shadow-[0_4px_24px_rgba(245,197,66,0.5)]">
+        南國猶大君王世系表總回顧
+      </h1>
+    </div>
+
+    <!-- 21 任王完整卡片牆 -->
+    <div id="lineageGrid" class="w-full max-w-[1760px] flex-1 grid grid-cols-3 md:grid-cols-6 lg:grid-cols-7 gap-2.5 lg:gap-3 min-h-0 overflow-hidden content-center">
+      <!-- 由 JS 動態產生 -->
+    </div>
+
+    <div class="shrink-0 flex items-center gap-4">
+      <button id="restartBtn" class="btn-gold text-2xl lg:text-3xl font-black px-12 py-4 rounded-full">
+        ↺ 再玩一次（答案換邊）(Space)
+      </button>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================================
+    // 1. 完整 21 題題庫（大衛王開始 → 南國猶大亡國）
+    //    type: good(翡翠綠) | evil(暗紅) | mixed(琥珀橙) | special(紫紅)
+    // =========================================================================
+    const QUESTIONS = [
+      { current: "大衛", answer: "所羅門", decoy: "押沙龍", tag: "蒙神賜大智慧", type: "mixed", trait: "建聖殿，晚年隨從外邦神明" },
+      { current: "所羅門", answer: "羅波安", decoy: "耶羅波安", tag: "行耶和華眼中看為惡", type: "evil", trait: "聽少年人愚策，導致國家南北分裂" },
+      { current: "羅波安", answer: "亞比央（亞比雅）", decoy: "亞撒", tag: "行耶和華眼中看為惡", type: "evil", trait: "效法父親的罪，但仍常靠耶和華得勝" },
+      { current: "亞比央", answer: "亞撒", decoy: "約沙法", tag: "行耶和華眼中看為正", type: "good", trait: "除掉偶像與邱壇，改革宗教信仰" },
+      { current: "亞撒", answer: "約沙法", decoy: "約蘭", tag: "行耶和華眼中看為正", type: "good", trait: "差遣利未人教導律法，靠讚美神得勝" },
+      { current: "約沙法", answer: "約蘭", decoy: "亞哈謝", tag: "行耶和華眼中看為惡", type: "evil", trait: "娶亞哈女兒為妻，殺害親兄弟奪權" },
+      { current: "約蘭", answer: "亞哈謝", decoy: "耶戶", tag: "行耶和華眼中看為惡", type: "evil", trait: "作王僅一年，被耶戶所殺" },
+      { current: "亞哈謝", answer: "亞他利雅", decoy: "約阿施", tag: "篡位女王", type: "special", trait: "行惡剿滅王室後裔，唯一非大衛系統治者" },
+      { current: "亞他利雅", answer: "約阿施", decoy: "亞瑪謝", tag: "早期行正", type: "mixed", trait: "重修聖殿；但祭司耶何耶大死後轉而離棄神" },
+      { current: "約阿施", answer: "亞瑪謝", decoy: "烏西雅", tag: "行正但心不專", type: "mixed", trait: "擊敗以東後竟敬拜其神像，終遇害" },
+      { current: "亞瑪謝", answer: "烏西雅（亞撒利雅）", decoy: "約坦", tag: "行耶和華眼中看為正", type: "good", trait: "在位 52 年國勢強盛，晚年擅自燒香長大痲瘋" },
+      { current: "烏西雅", answer: "約坦", decoy: "亞哈斯", tag: "行耶和華眼中看為正", type: "good", trait: "在神面前行正道，唯百姓仍行敗壞" },
+      { current: "約坦", answer: "亞哈斯", decoy: "希西家", tag: "行耶和華眼中看為惡", type: "evil", trait: "拜巴力並使兒子經火，關鎖聖殿門" },
+      { current: "亞哈斯", answer: "希西家", decoy: "瑪拿西", tag: "大行耶和華眼中看為正", type: "good", trait: "徹底潔淨聖殿，禱告求神擊退亞述大軍" },
+      { current: "希西家", answer: "瑪拿西", decoy: "亞們", tag: "南國最惡之王", type: "evil", trait: "在位 55 年拜偶像流無辜人血，晚年被擄後悔改" },
+      { current: "瑪拿西", answer: "亞們", decoy: "約西亞", tag: "行耶和華眼中看為惡", type: "evil", trait: "在位僅兩年，被臣僕陰謀殺害" },
+      { current: "亞們", answer: "約西亞", decoy: "約雅敬", tag: "最敬虔之王", type: "good", trait: "8 歲登基，重尋律法書並發動徹底宗教改革" },
+      { current: "約西亞", answer: "約哈斯", decoy: "約雅敬", tag: "行耶和華眼中看為惡", type: "evil", trait: "在位僅 3 個月，被埃及王擄走" },
+      { current: "約哈斯", answer: "約雅敬", decoy: "約雅斤", tag: "行耶和華眼中看為惡", type: "evil", trait: "割碎並焚燒先知耶利米的書卷" },
+      { current: "約雅敬", answer: "約雅斤", decoy: "西底家", tag: "行耶和華眼中看為惡", type: "evil", trait: "在位僅 3 個月，被尼布甲尼撒擄到巴比倫" },
+      { current: "約雅斤", answer: "西底家", decoy: "基大利", tag: "南國末代君王", type: "special", trait: "行耶和華眼中看為惡，耶路撒冷與聖殿被毀亡國" }
+    ];
+
+    const TAG_CLASS_MAP = {
+      good: 'tag-good',
+      evil: 'tag-evil',
+      mixed: 'tag-mixed',
+      special: 'tag-special'
+    };
+
+    const QUESTION_DURATION = 20;
+
+    // =========================================================================
+    // 2. Web Audio API 原生合成音效與莊嚴背景音樂
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.bgmTimer = null;
+        this.step = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      setMuted(flag) {
+        this.muted = flag;
+        if (flag) this.stopBGM();
+      }
+
+      tone(freq, dur = 0.2, type = 'triangle', vol = 0.1, delay = 0) {
+        if (this.muted || !this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      playClick() {
+        this.init();
+        this.tone(587.33, 0.08, 'sine', 0.12);
+        this.tone(880, 0.09, 'triangle', 0.07, 0.04);
+      }
+
+      playStartRound() {
+        this.init();
+        this.tone(293.66, 0.18, 'triangle', 0.12, 0);
+        this.tone(440.00, 0.18, 'triangle', 0.12, 0.1);
+        this.tone(587.33, 0.35, 'sine', 0.14, 0.2);
+      }
+
+      playTick(urgent = false) {
+        if (this.muted || !this.ctx) return;
+        if (urgent) {
+          this.tone(1174.66, 0.06, 'square', 0.08);
+          this.tone(587.33, 0.07, 'triangle', 0.06, 0.03);
+        } else {
+          this.tone(783.99, 0.05, 'sine', 0.045);
+        }
+      }
+
+      playTimeUpBell() {
+        this.init();
+        this.tone(440, 0.55, 'sawtooth', 0.09, 0);
+        this.tone(554.37, 0.65, 'triangle', 0.12, 0.05);
+      }
+
+      playRevealSuccess() {
+        this.init();
+        const chord = [293.66, 440, 587.33, 739.99, 880];
+        chord.forEach((f, i) => {
+          this.tone(f, 0.65, 'triangle', 0.12, i * 0.055);
+        });
+        this.tone(1174.66, 0.85, 'sine', 0.11, 0.28);
+      }
+
+      playVictory() {
+        this.init();
+        const notes = [
+          [293.66, 0, 0.22],
+          [440.00, 0.18, 0.22],
+          [587.33, 0.36, 0.22],
+          [739.99, 0.54, 0.35],
+          [880.00, 0.82, 0.9]
+        ];
+        notes.forEach(([f, d, len]) => {
+          this.tone(f, len, 'triangle', 0.15, d);
+          this.tone(f * 1.5, len, 'sine', 0.055, d);
+        });
+      }
+
+      startBGM(urgent = false) {
+        if (this.muted) return;
+        this.init();
+        this.stopBGM();
+
+        // 莊嚴聖殿感低音與分解和弦
+        const arp = [293.66, 440, 587.33, 440, 329.63, 440, 659.25, 440, 261.63, 392, 523.25, 392, 220, 329.63, 440, 587.33];
+        const bass = [146.83, 164.81, 130.81, 110.00];
+        const intervalMs = urgent ? 200 : 390;
+
+        this.bgmTimer = setInterval(() => {
+          if (this.muted || !this.ctx) return;
+          const n = arp[this.step % arp.length];
+          const b = bass[Math.floor(this.step / 4) % bass.length];
+          this.tone(n, urgent ? 0.15 : 0.3, 'sine', urgent ? 0.05 : 0.038);
+          if (this.step % 2 === 0) {
+            this.tone(b, 0.42, 'triangle', 0.045);
+          }
+          this.step++;
+        }, intervalMs);
+      }
+
+      stopBGM() {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // =========================================================================
+    // 3. 星空背景與金色彩帶 (Confetti)
+    // =========================================================================
+    const starCanvas = document.getElementById('starCanvas');
+    const starCtx = starCanvas.getContext('2d');
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+
+    let stars = [];
+    let confettis = [];
+
+    function resizeCanvases() {
+      starCanvas.width = window.innerWidth;
+      starCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const count = Math.min(130, Math.floor((window.innerWidth * window.innerHeight) / 12000));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 2 + 0.6,
+        a: Math.random() * Math.PI * 2,
+        s: Math.random() * 0.014 + 0.005,
+        d: Math.random() * 0.15 + 0.02
+      }));
+    }
+
+    function burstConfetti(ratioX = 0.5, count = 120) {
+      const palette = ['#f5c542', '#fde047', '#fef08a', '#ffffff', '#38bdf8', '#fb7185'];
+      const ox = confettiCanvas.width * ratioX;
+      const oy = confettiCanvas.height * 0.48;
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = Math.random() * 11 + 5;
+        confettis.push({
+          x: ox + (Math.random() - 0.5) * 120,
+          y: oy + (Math.random() - 0.5) * 70,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 6,
+          size: Math.random() * 11 + 6,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 1
+        });
+      }
+    }
+
+    function renderLoop() {
+      // 星空
+      starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+      for (const s of stars) {
+        s.a += s.s;
+        s.y += s.d;
+        if (s.y > starCanvas.height) {
+          s.y = -4;
+          s.x = Math.random() * starCanvas.width;
+        }
+        const tw = (Math.sin(s.a) + 1) * 0.5;
+        starCtx.beginPath();
+        starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        starCtx.fillStyle = `rgba(255, 240, 185, ${0.18 + tw * 0.75})`;
+        starCtx.fill();
+      }
+
+      // 彩帶
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      for (let i = confettis.length - 1; i >= 0; i--) {
+        const c = confettis[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.28;
+        c.vx *= 0.99;
+        c.rot += c.vrot;
+        c.life -= 0.0085;
+        if (c.life <= 0 || c.y > confettiCanvas.height + 40) {
+          confettis.splice(i, 1);
+          continue;
+        }
+        confettiCtx.save();
+        confettiCtx.translate(c.x, c.y);
+        confettiCtx.rotate(c.rot);
+        confettiCtx.globalAlpha = Math.max(0, c.life);
+        confettiCtx.fillStyle = c.color;
+        confettiCtx.fillRect(-c.size / 2, -c.size / 4, c.size, c.size * 0.55);
+        confettiCtx.restore();
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // =========================================================================
+    // 4. 遊戲狀態與 DOM 控制
+    // =========================================================================
+    const introScreen = document.getElementById('introScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const finishScreen = document.getElementById('finishScreen');
+
+    const questionCounter = document.getElementById('questionCounter');
+    const timelineBar = document.getElementById('timelineBar');
+    const questionBox = document.getElementById('questionBox');
+    const currentKingText = document.getElementById('currentKingText');
+
+    const cardLeft = document.getElementById('cardLeft');
+    const cardRight = document.getElementById('cardRight');
+    const textLeft = document.getElementById('textLeft');
+    const textRight = document.getElementById('textRight');
+    const commentLeft = document.getElementById('commentLeft');
+    const commentRight = document.getElementById('commentRight');
+    const stampLeft = document.getElementById('stampLeft');
+    const stampRight = document.getElementById('stampRight');
+
+    const timerBadge = document.getElementById('timerBadge');
+    const timerNumber = document.getElementById('timerNumber');
+    const timerBar = document.getElementById('timerBar');
+    const timerStatus = document.getElementById('timerStatus');
+    const phaseLabel = document.getElementById('phaseLabel');
+    const urgentFrame = document.getElementById('urgentFrame');
+
+    const noteBox = document.getElementById('noteBox');
+    const noteText = document.getElementById('noteText');
+    const actionBtn = document.getElementById('actionBtn');
+    const restartQuickBtn = document.getElementById('restartQuickBtn');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const lineageGrid = document.getElementById('lineageGrid');
+    const introRoundBadge = document.getElementById('introRoundBadge');
+    const gameRoundBadge = document.getElementById('gameRoundBadge');
+
+    let state = 'intro'; // intro | ready | playing | revealed | finished
+    let currentIdx = 0;
+    let correctSide = 'left'; // 本題正解位置 'left' 或 'right'
+    let roundLayout = []; // 本輪 21 題左右配置陣列
+    let timeLeft = QUESTION_DURATION;
+    let timerInterval = null;
+    let lastTickSec = QUESTION_DURATION;
+    let urgentStarted = false;
+
+    function generateNewRoundLayout() {
+      // 純隨機分配左右答案位置
+      roundLayout = QUESTIONS.map(() => (Math.random() < 0.5 ? 'left' : 'right'));
+    }
+
+    function showScreen(name) {
+      introScreen.classList.add('hidden-screen');
+      gameScreen.classList.add('hidden-screen');
+      finishScreen.classList.add('hidden-screen');
+      if (name === 'intro') introScreen.classList.remove('hidden-screen');
+      if (name === 'game') gameScreen.classList.remove('hidden-screen');
+      if (name === 'finish') finishScreen.classList.remove('hidden-screen');
+    }
+
+    function replayAnim(el, cls) {
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
+    function renderTimeline() {
+      timelineBar.innerHTML = '';
+      // 大衛王起點
+      const davidChip = document.createElement('span');
+      davidChip.className = 'shrink-0 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-400 text-slate-950';
+      davidChip.textContent = '0 大衛';
+      timelineBar.appendChild(davidChip);
+
+      QUESTIONS.forEach((item, idx) => {
+        const chip = document.createElement('span');
+        const shortName = item.answer.replace(/（.*）/, '');
+        if (idx < currentIdx || (idx === currentIdx && state === 'revealed')) {
+          chip.className = 'shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400/25 border border-amber-300/60 text-amber-200';
+          chip.textContent = `${idx + 1} ${shortName}`;
+        } else if (idx === currentIdx) {
+          chip.className = 'shrink-0 px-2.5 py-0.5 rounded-full text-xs font-black bg-white/25 border border-white text-white animate-pulse';
+          chip.textContent = `${idx + 1} ?`;
+        } else {
+          chip.className = 'shrink-0 px-2 py-0.5 rounded-full text-xs font-bold bg-white/5 border border-white/10 text-slate-400';
+          chip.textContent = `${idx + 1}`;
+        }
+        timelineBar.appendChild(chip);
+
+        if (idx === currentIdx && chip.scrollIntoView) {
+          setTimeout(() => chip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 50);
+        }
+      });
+    }
+
+    function startGame() {
+      sound.playClick();
+      generateNewRoundLayout();
+      currentIdx = 0;
+      showScreen('game');
+      loadQuestion(0);
+    }
+
+    function loadQuestion(idx) {
+      clearInterval(timerInterval);
+      sound.stopBGM();
+      state = 'playing';
+      urgentStarted = false;
+      urgentFrame.classList.remove('urgent-frame');
+
+      const q = QUESTIONS[idx];
+      // 讀取本輪配置陣列決定正解在左邊或右邊
+      correctSide = roundLayout[idx] || (Math.random() < 0.5 ? 'left' : 'right');
+      const leftLabel = correctSide === 'left' ? q.answer : q.decoy;
+      const rightLabel = correctSide === 'right' ? q.answer : q.decoy;
+
+      questionCounter.innerHTML = `第 <span class="text-amber-300">${idx + 1}</span> / ${QUESTIONS.length} 任王`;
+      currentKingText.innerHTML = `目前在位：<span class="text-amber-300">${q.current}</span>`;
+      textLeft.textContent = leftLabel;
+      textRight.textContent = rightLabel;
+
+      [cardLeft, cardRight].forEach(c => c.classList.remove('card-correct', 'card-wrong', 'locked'));
+      commentLeft.className = 'hidden'; commentLeft.innerHTML = '';
+      commentRight.className = 'hidden'; commentRight.innerHTML = '';
+      stampLeft.className = 'hidden'; stampLeft.innerHTML = '';
+      stampRight.className = 'hidden'; stampRight.innerHTML = '';
+
+      noteText.innerHTML = '<span class="text-amber-300">快捷鍵：</span>Space/Enter 揭曉或下一題｜N/→ 下一題｜R 重新開始（重新隨機配置）｜M 靜音｜F 全螢幕';
+      actionBtn.textContent = '✨ 揭曉答案 (Space)';
+
+      replayAnim(questionBox, 'anim-down');
+      replayAnim(cardLeft, 'anim-left');
+      replayAnim(cardRight, 'anim-right');
+
+      renderTimeline();
+      sound.playStartRound();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timeLeft = QUESTION_DURATION;
+      lastTickSec = QUESTION_DURATION;
+      urgentStarted = false;
+      updateTimerUI();
+      sound.startBGM(false);
+
+      timerInterval = setInterval(() => {
+        if (state !== 'playing') return;
+        timeLeft = Math.max(0, timeLeft - 0.1);
+        updateTimerUI();
+
+        const sec = Math.ceil(timeLeft);
+        if (sec < lastTickSec && sec > 0) {
+          lastTickSec = sec;
+          sound.playTick(sec <= 5);
+        }
+
+        if (timeLeft <= 5 && !urgentStarted && timeLeft > 0) {
+          urgentStarted = true;
+          sound.startBGM(true);
+        }
+
+        if (timeLeft <= 0) {
+          sound.playTimeUpBell();
+          revealAnswer();
+        }
+      }, 100);
+    }
+
+    function updateTimerUI() {
+      const sec = Math.ceil(timeLeft);
+      const pct = (timeLeft / QUESTION_DURATION) * 100;
+      timerNumber.textContent = sec;
+      timerBar.style.width = `${pct}%`;
+
+      if (state === 'revealed') {
+        timerBadge.className = 'w-16 h-16 lg:w-20 lg:h-20 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 text-slate-950 flex flex-col items-center justify-center font-black shrink-0';
+        timerStatus.textContent = '✨ 答案已揭曉！';
+        timerStatus.className = 'text-amber-300';
+        phaseLabel.textContent = '過關';
+        urgentFrame.classList.remove('urgent-frame');
+      } else if (sec <= 5 && timeLeft > 0) {
+        timerBadge.className = 'w-16 h-16 lg:w-20 lg:h-20 rounded-full bg-gradient-to-br from-red-500 to-rose-700 text-white flex flex-col items-center justify-center font-black shrink-0 urgent-timer';
+        timerBar.className = 'progress-fill h-full rounded-full bg-gradient-to-r from-red-500 to-rose-400';
+        timerStatus.textContent = '⚠️ 最後 5 秒！快站定！';
+        timerStatus.className = 'text-red-400 animate-pulse';
+        phaseLabel.textContent = '倒數衝刺';
+        urgentFrame.classList.add('urgent-frame');
+      } else {
+        timerBadge.className = 'w-16 h-16 lg:w-20 lg:h-20 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 text-slate-950 flex flex-col items-center justify-center font-black shadow-[0_0_24px_rgba(245,197,66,0.55)] shrink-0';
+        timerBar.className = 'progress-fill h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-yellow-400';
+        timerStatus.textContent = '請往左或右選邊站！';
+        timerStatus.className = 'text-slate-200';
+        phaseLabel.textContent = '倒數中';
+        urgentFrame.classList.remove('urgent-frame');
+      }
+    }
+
+    function resetTimer() {
+      if (state !== 'playing') return;
+      sound.playClick();
+      startTimer();
+    }
+
+    function revealAnswer() {
+      if (state !== 'playing') return;
+      state = 'revealed';
+      clearInterval(timerInterval);
+      sound.stopBGM();
+      sound.playRevealSuccess();
+      updateTimerUI();
+
+      const q = QUESTIONS[currentIdx];
+      const tagClass = TAG_CLASS_MAP[q.type] || 'tag-mixed';
+      const commentHTML = `
+        <div class="inline-block px-4 py-1 rounded-full text-lg lg:text-xl font-black tracking-wide mb-2 ${tagClass}">
+          ${q.tag}
+        </div>
+        <div class="text-xl lg:text-2xl font-bold text-amber-50 leading-snug">
+          ${q.trait}
+        </div>
+      `;
+
+      cardLeft.classList.add('locked');
+      cardRight.classList.add('locked');
+
+      if (correctSide === 'left') {
+        cardLeft.classList.add('card-correct');
+        cardRight.classList.add('card-wrong');
+        commentLeft.className = 'king-comment-reveal mt-5 w-full max-w-xl px-5 py-3.5 rounded-2xl bg-slate-950/85 border border-amber-300/50 backdrop-blur-md shadow-2xl';
+        commentLeft.innerHTML = commentHTML;
+        stampLeft.className = 'correct-badge text-xl lg:text-2xl';
+        stampLeft.innerHTML = '✔ 正解過關';
+        stampRight.className = 'eliminated-stamp';
+        stampRight.innerHTML = `
+          <div class="text-red-500 text-8xl lg:text-9xl font-black leading-none drop-shadow-[0_0_20px_rgba(239,68,68,0.85)]">✕</div>
+          <div class="mt-2 px-6 py-1.5 rounded-full bg-red-600 text-white text-3xl lg:text-4xl font-black tracking-widest border-4 border-white/80">淘汰</div>
+        `;
+        burstConfetti(0.27, 130);
+      } else {
+        cardRight.classList.add('card-correct');
+        cardLeft.classList.add('card-wrong');
+        commentRight.className = 'king-comment-reveal mt-5 w-full max-w-xl px-5 py-3.5 rounded-2xl bg-slate-950/85 border border-amber-300/50 backdrop-blur-md shadow-2xl';
+        commentRight.innerHTML = commentHTML;
+        stampRight.className = 'correct-badge text-xl lg:text-2xl';
+        stampRight.innerHTML = '✔ 正解過關';
+        stampLeft.className = 'eliminated-stamp';
+        stampLeft.innerHTML = `
+          <div class="text-red-500 text-8xl lg:text-9xl font-black leading-none drop-shadow-[0_0_20px_rgba(239,68,68,0.85)]">✕</div>
+          <div class="mt-2 px-6 py-1.5 rounded-full bg-red-600 text-white text-3xl lg:text-4xl font-black tracking-widest border-4 border-white/80">淘汰</div>
+        `;
+        burstConfetti(0.73, 130);
+      }
+
+      noteText.innerHTML = `<span class="text-amber-300 font-black">${q.answer}</span>｜${q.tag}・${q.trait}`;
+      replayAnim(noteBox, 'anim-pop');
+      renderTimeline();
+
+      actionBtn.textContent = currentIdx === QUESTIONS.length - 1 ? '🏆 查看世系總回顧 (Space)' : '下一任王 ➜ (Space)';
+    }
+
+    function nextStep() {
+      if (state === 'intro') {
+        startGame();
+      } else if (state === 'playing') {
+        revealAnswer();
+      } else if (state === 'revealed') {
+        sound.playClick();
+        if (currentIdx < QUESTIONS.length - 1) {
+          currentIdx++;
+          loadQuestion(currentIdx);
+        } else {
+          showFinishScreen();
+        }
+      } else if (state === 'finished') {
+        startGame();
+      }
+    }
+
+    function showFinishScreen() {
+      state = 'finished';
+      clearInterval(timerInterval);
+      sound.stopBGM();
+      sound.playVictory();
+      showScreen('finish');
+
+      lineageGrid.innerHTML = '';
+      // 先放起點大衛，再放 21 任王（共 22 張）
+      const fullLineage = [
+        { num: "起點", name: "大衛", tag: "合神心意", type: "good", desc: "統一王國・在位40年" },
+        ...QUESTIONS.map((q, i) => ({
+          num: `第 ${i + 1} 任`,
+          name: q.answer.replace(/（.*）/, ''),
+          tag: q.tag,
+          type: q.type,
+          desc: q.trait
+        }))
+      ];
+
+      fullLineage.forEach((item, idx) => {
+        const tagClass = TAG_CLASS_MAP[item.type] || 'tag-mixed';
+        const card = document.createElement('div');
+        card.className = idx === 0
+          ? 'rounded-2xl bg-gradient-to-br from-amber-400/35 to-amber-600/20 border-2 border-amber-300 px-2.5 py-2 flex flex-col items-center justify-center text-center shadow-lg'
+          : 'rounded-2xl bg-slate-900/75 border border-amber-300/30 px-2 py-2 flex flex-col items-center justify-center text-center shadow';
+        card.innerHTML = `
+          <div class="text-[10px] font-bold text-amber-300 tracking-wider">${item.num}</div>
+          <div class="text-base lg:text-lg font-black text-white leading-tight my-0.5">${item.name}</div>
+          <div class="px-2 py-0.5 rounded-full text-[9px] lg:text-[10px] font-black mb-1 ${tagClass}">${item.tag}</div>
+          <div class="text-[9px] lg:text-[10px] text-slate-300 leading-tight line-clamp-2">${item.desc}</div>
+        `;
+        lineageGrid.appendChild(card);
+      });
+
+      burstConfetti(0.25, 110);
+      burstConfetti(0.75, 110);
+      setTimeout(() => burstConfetti(0.5, 150), 380);
+    }
+
+    function toggleMute() {
+      sound.setMuted(!sound.muted);
+      muteBtn.textContent = sound.muted ? '🔇' : '🔊';
+      if (!sound.muted && state === 'playing') {
+        sound.startBGM(timeLeft <= 5);
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // =========================================================================
+    // 5. 事件綁定與鍵盤快捷鍵
+    // =========================================================================
+    startBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', startGame);
+    restartQuickBtn.addEventListener('click', startGame);
+    actionBtn.addEventListener('click', nextStep);
+    muteBtn.addEventListener('click', toggleMute);
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+    cardLeft.addEventListener('click', () => {
+      if (state === 'playing') revealAnswer();
+    });
+    cardRight.addEventListener('click', () => {
+      if (state === 'playing') revealAnswer();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        nextStep();
+      } else if (e.key.toLowerCase() === 'n' || e.key === 'ArrowRight') {
+        if (state === 'revealed') {
+          e.preventDefault();
+          nextStep();
+        }
+      } else if (e.key.toLowerCase() === 'r') {
+        startGame();
+      } else if (e.key.toLowerCase() === 'm') {
+        toggleMute();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    window.addEventListener('resize', resizeCanvases);
+    window.onload = function () {
+      resizeCanvases();
+      generateNewRoundLayout();
+      renderLoop();
+    };
+  </script>
+</body>
+</html>

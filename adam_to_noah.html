@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>創世家譜：由亞當到挪亞｜LED Wall 選邊站</title>
+  <style>
+    :root {
+      --bg-0: #050814;
+      --bg-1: #0b1428;
+      --panel: rgba(14, 24, 46, 0.84);
+      --border: rgba(247, 201, 72, 0.25);
+      --border-soft: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #a8b9d8;
+      --gold: #f7c948;
+      --gold-bright: #fde047;
+      --left-color: #38bdf8;
+      --right-color: #fb7185;
+      --ok: #22c55e;
+      --bad: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 16%, #16274d 0%, var(--bg-1) 48%, var(--bg-0) 100%);
+      color: var(--text);
+      font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    }
+
+    /* 背景星空與彩帶畫布 */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 16:9 滿版舞台 */
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100vh;
+      padding: 18px 34px 16px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 14px;
+    }
+
+    /* 頂部資訊列 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 22px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #f59e0b, #fde047);
+      color: #091021;
+      font-weight: 900;
+      font-size: 15px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #fff;
+    }
+
+    .meta-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-audio {
+      color: var(--gold-bright);
+      border-color: rgba(247, 201, 72, 0.4);
+      background: rgba(247, 201, 72, 0.12);
+    }
+
+    /* 主畫面容器 */
+    .screen {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 26px;
+      padding: 22px 32px;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+    }
+
+    .view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .view.active {
+      display: flex;
+      animation: fadeIn 0.28s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 開始畫面 */
+    .start-center {
+      margin: auto;
+      text-align: center;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .start-kicker {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.14em;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(247, 201, 72, 0.12);
+      border: 1px solid rgba(247, 201, 72, 0.35);
+    }
+
+    .start-center h1 {
+      font-size: clamp(44px, 5vw, 76px);
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(90deg, #ffffff 0%, #fde047 52%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .start-center p {
+      font-size: clamp(20px, 2vw, 26px);
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .btn-primary {
+      margin-top: 8px;
+      background: linear-gradient(135deg, #f59e0b, #fde047);
+      color: #0b1020;
+      border: none;
+      border-radius: 18px;
+      padding: 18px 50px;
+      font-size: 28px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 12px 34px rgba(247, 201, 72, 0.32);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: scale(1.03);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* 遊戲頂部進度與圓形倒數器 */
+    .game-header {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-label {
+      font-size: 19px;
+      color: #e2e8f0;
+      font-weight: 800;
+    }
+
+    .progress-track {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--left-color), var(--gold));
+      transition: width 0.35s ease;
+    }
+
+    .timer-ring {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--text);
+      background: conic-gradient(var(--gold) var(--pct, 100%), rgba(255, 255, 255, 0.14) 0);
+      position: relative;
+      box-shadow: 0 0 24px rgba(247, 201, 72, 0.28);
+      transition: transform 0.2s ease;
+    }
+
+    .timer-ring.urgent {
+      background: conic-gradient(#ef4444 var(--pct, 100%), rgba(255, 255, 255, 0.14) 0);
+      box-shadow: 0 0 32px rgba(239, 68, 68, 0.65);
+      animation: pulseUrgent 0.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .timer-ring::after {
+      content: attr(data-sec);
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      background: #0b1326;
+      display: grid;
+      place-items: center;
+    }
+
+    .status-banner {
+      text-align: right;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    /* 題目區 */
+    .question-box {
+      text-align: center;
+      margin: 4px 0 8px;
+    }
+
+    .question-sub {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .question-main {
+      font-size: clamp(34px, 4vw, 58px);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    /* 左右對決大卡片 */
+    .choices {
+      width: 100%;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .choice {
+      position: relative;
+      border-radius: 24px;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.28s ease,
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease,
+                  filter 0.28s ease;
+    }
+
+    .choice.left {
+      background: linear-gradient(155deg, rgba(14, 165, 233, 0.28), rgba(10, 20, 44, 0.92));
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 14px 36px rgba(14, 165, 233, 0.18);
+    }
+
+    .choice.right {
+      background: linear-gradient(155deg, rgba(244, 63, 94, 0.28), rgba(16, 18, 40, 0.92));
+      border-color: rgba(251, 113, 133, 0.55);
+      box-shadow: 0 14px 36px rgba(244, 63, 94, 0.18);
+    }
+
+    .choice:hover:not(.revealed) {
+      transform: translateY(-4px) scale(1.012);
+    }
+
+    .side-tag {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 10px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .choice-name {
+      font-size: clamp(42px, 4.8vw, 76px);
+      font-weight: 900;
+      line-height: 1.12;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .reveal-note {
+      margin-top: 16px;
+      width: 94%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(6, 10, 22, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      animation: popUp 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .choice.revealed .reveal-note {
+      display: flex;
+    }
+
+    .tag-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .role-tag {
+      font-size: 15px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: #07101d;
+    }
+
+    .tag-faith { background: #4ade80; }
+    .tag-long { background: #facc15; }
+    .tag-ark { background: #38bdf8; }
+    .tag-line { background: #c084fc; }
+    .tag-decoy { background: #94a3b8; color: #0f172a; }
+
+    .note-text {
+      font-size: clamp(17px, 1.5vw, 22px);
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.4;
+    }
+
+    .choice.winner {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 46px rgba(247, 201, 72, 0.45), inset 0 0 28px rgba(255, 255, 255, 0.18);
+      transform: scale(1.025);
+      z-index: 3;
+    }
+
+    .choice.loser {
+      opacity: 0.36;
+      filter: grayscale(0.75) brightness(0.7);
+      border-color: rgba(239, 68, 68, 0.55);
+      transform: scale(0.95);
+    }
+
+    /* 結尾 5x2 世系表總回顧 */
+    .summary-grid {
+      width: 100%;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 12px;
+      min-height: 0;
+    }
+
+    .sum-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.09), rgba(10, 18, 36, 0.85));
+      border: 1px solid rgba(247, 201, 72, 0.32);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .sum-gen {
+      font-size: 13px;
+      color: var(--gold);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .sum-name {
+      font-size: clamp(20px, 1.9vw, 28px);
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .sum-meta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .sum-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      color: #07101d;
+    }
+
+    .sum-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
+    /* 底部操作列 */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 10px 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .footer b {
+      color: var(--gold-bright);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #f59e0b, #fde047);
+      color: #0b1020;
+      border-color: transparent;
+      font-weight: 900;
+    }
+
+    .btn-accent:hover {
+      background: linear-gradient(135deg, #fbbf24, #fef08a);
+    }
+  </style>
+</head>
+<body>
+  <!-- 星空粒子與金色彩帶共用畫布 -->
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="stage">
+    <!-- 頂部狀態列 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">創世記 5 章</span>
+        <div class="title">創世家譜：由亞當到挪亞｜LED Wall 選邊站</div>
+      </div>
+      <div class="meta-pills">
+        <span class="pill pill-audio" id="audioPill">音樂：點擊/按鍵啟動</span>
+        <span class="pill" id="layoutPill">隨機左右配置</span>
+        <span class="pill">每題 20 秒</span>
+        <span class="pill">共 9 關</span>
+      </div>
+    </header>
+
+    <!-- 主畫面 -->
+    <main class="screen">
+      <!-- 1. 開始畫面 -->
+      <section class="view active" id="startView">
+        <div class="start-center">
+          <div class="start-kicker">30-40 人團契聚會 • 16:9 滿版對決</div>
+          <h1>從亞當出發<br />一路走到挪亞</h1>
+          <p>
+            大螢幕只顯示左右兩個名字，全場限時 <strong>20 秒</strong> 選邊站。<br />
+            猜中下一代應許之線的留低，答錯淘汰，直到挪亞建造方舟！
+          </p>
+          <button class="btn-primary" id="startBtn">▶ 開始遊戲（Space）</button>
+        </div>
+      </section>
+
+      <!-- 2. 遊戲主畫面 -->
+      <section class="view" id="gameView">
+        <div class="game-header">
+          <div class="progress-wrap">
+            <div class="progress-label" id="progressLabel">第 1 / 9 關</div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+          <div class="timer-ring" id="timerRing" data-sec="20" style="--pct: 100%;"></div>
+          <div class="status-banner" id="statusBanner">按 Space 開始 20 秒倒數</div>
+        </div>
+
+        <div class="question-box">
+          <div class="question-sub" id="questionSub">第 1 代 → 第 2 代</div>
+          <div class="question-main" id="questionMain">亞當之後，下一任應許之線是誰？</div>
+        </div>
+
+        <div class="choices">
+          <div class="choice left" id="cardLeft">
+            <div class="side-tag">◀ LEFT · 左邊</div>
+            <div class="choice-name" id="nameLeft">塞特</div>
+            <div class="reveal-note" id="noteLeft"></div>
+          </div>
+          <div class="choice right" id="cardRight">
+            <div class="side-tag">RIGHT · 右邊 ▶</div>
+            <div class="choice-name" id="nameRight">該隱</div>
+            <div class="reveal-note" id="noteRight"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 結尾 5x2 世系表總回顧 -->
+      <section class="view" id="endView">
+        <div class="question-box">
+          <div class="question-sub">創世記第 5 章 • 10 代全數完成</div>
+          <div class="question-main">亞當至挪亞世系總回顧</div>
+        </div>
+        <div class="summary-grid" id="summaryGrid"></div>
+      </section>
+    </main>
+
+    <!-- 底部控場列 -->
+    <footer class="footer">
+      <div>快捷鍵：<b>Space/Enter</b> 開始倒數或揭曉 · <b>N/→</b> 下一題 · <b>M</b> 靜音 · <b>F</b> 全螢幕 · <b>R</b> 重開</div>
+      <div class="controls">
+        <button class="btn btn-accent" id="actionBtn">開始倒數</button>
+        <button class="btn" id="nextBtn">下一題</button>
+        <button class="btn" id="muteBtn">音效：開</button>
+        <button class="btn" id="fsBtn">全螢幕</button>
+        <button class="btn" id="restartBtn">重新開始</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================================
+      // 1. 創世記第 5 章：10 代世系資料與 9 題接力題庫
+      // =========================================================================
+      const LINEAGE = [
+        { gen: 1, name: "亞當", age: "930歲", tagClass: "tag-line", tag: "始祖", note: "神所造的第一個人，應許之線的起點。" },
+        { gen: 2, name: "塞特", age: "912歲", tagClass: "tag-faith", tag: "敬拜起點", note: "接續亞伯的地位；那時人才求告耶和華的名。" },
+        { gen: 3, name: "以挪士", age: "905歲", tagClass: "tag-line", tag: "塞特之子", note: "創世記 5 章敬虔世系中的第三代。" },
+        { gen: 4, name: "該南", age: "910歲", tagClass: "tag-line", tag: "以挪士之子", note: "活了 910 歲，承接家譜。" },
+        { gen: 5, name: "瑪勒列", age: "895歲", tagClass: "tag-line", tag: "該南之子", note: "65 歲生雅列，享壽 895 歲。" },
+        { gen: 6, name: "雅列", age: "962歲", tagClass: "tag-long", tag: "高壽之一", note: "生以諾後又活 800 年，享壽 962 歲。" },
+        { gen: 7, name: "以諾", age: "365歲", tagClass: "tag-faith", tag: "與神同行", note: "與神同行，神將他取去，他就不在世了。" },
+        { gen: 8, name: "瑪土撒拉", age: "969歲", tagClass: "tag-long", tag: "聖經最長壽", note: "活了 969 歲才死，是創世記最長壽者。" },
+        { gen: 9, name: "拉麥", age: "777歲", tagClass: "tag-line", tag: "瑪土撒拉之子", note: "為兒子起名挪亞，盼望帶來安慰。" },
+        { gen: 10, name: "挪亞", age: "950歲", tagClass: "tag-ark", tag: "方舟建造者", note: "在世代中是個義人，遵行神一切的吩咐造方舟。" }
+      ];
+
+      const QUESTIONS = [
+        { answer: "塞特", decoy: "該隱", sub: "第 1 代 → 第 2 代", prompt: "亞當之後，下一任應許之線是誰？" },
+        { answer: "以挪士", decoy: "以諾（該隱系）", sub: "第 2 代 → 第 3 代", prompt: "塞特之後，下一任是誰？" },
+        { answer: "該南", decoy: "土八該隱", sub: "第 3 代 → 第 4 代", prompt: "以挪士之後，下一任是誰？" },
+        { answer: "瑪勒列", decoy: "拉麥（該隱系）", sub: "第 4 代 → 第 5 代", prompt: "該南之後，下一任是誰？" },
+        { answer: "雅列", decoy: "以法蓮", sub: "第 5 代 → 第 6 代", prompt: "瑪勒列之後，下一任是誰？" },
+        { answer: "以諾", decoy: "亞伯", sub: "第 6 代 → 第 7 代", prompt: "雅列之後，下一任是誰？" },
+        { answer: "瑪土撒拉", decoy: "撒母耳", sub: "第 7 代 → 第 8 代", prompt: "以諾之後，下一任是誰？" },
+        { answer: "拉麥", decoy: "路得", sub: "第 8 代 → 第 9 代", prompt: "瑪土撒拉之後，下一任是誰？" },
+        { answer: "挪亞", decoy: "閃", sub: "第 9 代 → 第 10 代", prompt: "拉麥之後，最後一位是誰？" }
+      ];
+
+      const BY_NAME = Object.fromEntries(LINEAGE.map((p) => [p.name, p]));
+      const TOTAL_SEC = 20;
+
+      // =========================================================================
+      // 2. DOM 元素綁定
+      // =========================================================================
+      const fxCanvas = document.getElementById("fxCanvas");
+      const fxCtx = fxCanvas.getContext("2d");
+
+      const startView = document.getElementById("startView");
+      const gameView = document.getElementById("gameView");
+      const endView = document.getElementById("endView");
+
+      const audioPill = document.getElementById("audioPill");
+      const layoutPill = document.getElementById("layoutPill");
+
+      const progressLabel = document.getElementById("progressLabel");
+      const progressFill = document.getElementById("progressFill");
+      const timerRing = document.getElementById("timerRing");
+      const statusBanner = document.getElementById("statusBanner");
+
+      const questionSub = document.getElementById("questionSub");
+      const questionMain = document.getElementById("questionMain");
+
+      const cardLeft = document.getElementById("cardLeft");
+      const cardRight = document.getElementById("cardRight");
+      const nameLeft = document.getElementById("nameLeft");
+      const nameRight = document.getElementById("nameRight");
+      const noteLeft = document.getElementById("noteLeft");
+      const noteRight = document.getElementById("noteRight");
+
+      const summaryGrid = document.getElementById("summaryGrid");
+
+      const startBtn = document.getElementById("startBtn");
+      const actionBtn = document.getElementById("actionBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const muteBtn = document.getElementById("muteBtn");
+      const fsBtn = document.getElementById("fsBtn");
+      const restartBtn = document.getElementById("restartBtn");
+
+      // =========================================================================
+      // 3. 遊戲狀態
+      // =========================================================================
+      let layout = [];
+      let currentIdx = 0;
+      let screenName = "start"; // start | game | end
+      let phase = "idle"; // idle | running | revealed | ended
+      let timeLeft = TOTAL_SEC;
+      let timerId = null;
+
+      let muted = false;
+      let audioCtx = null;
+      let audioUnlocked = false;
+      let bgmTimer = null;
+      let bgmMode = "none"; // none | waiting | countdown | urgent
+      let bgmStep = 0;
+
+      // =========================================================================
+      // 4. Web Audio API 原生合成等候背景音樂與音效
+      // =========================================================================
+      function updateAudioPill() {
+        if (muted) {
+          audioPill.textContent = "音樂/音效：已靜音";
+        } else if (!audioUnlocked) {
+          audioPill.textContent = "音樂：點擊/按鍵啟動";
+        } else if (bgmMode === "urgent") {
+          audioPill.textContent = "♪ 倒數衝刺音效";
+        } else if (bgmMode === "countdown") {
+          audioPill.textContent = "♪ 作答脈動音樂";
+        } else if (bgmMode === "waiting") {
+          audioPill.textContent = "♪ 等候音樂播放中";
+        } else {
+          audioPill.textContent = "♪ 音樂/音效：開啟";
+        }
+      }
+
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          if (audioCtx && !audioUnlocked) {
+            audioUnlocked = true;
+            updateAudioPill();
+          }
+        } catch (err) {
+          return null;
+        }
+        return muted ? null : audioCtx;
+      }
+
+      function playTone(freq, duration, type, gainVal, delay) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const d = duration || 0.14;
+        const t = type || "sine";
+        const g = gainVal || 0.08;
+        const offset = delay || 0;
+        try {
+          const now = ctx.currentTime + offset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = t;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(g, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + d + 0.03);
+        } catch (err) {
+          // 忽略瀏覽器音訊邊界錯誤
+        }
+      }
+
+      function stopBGM() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+        bgmMode = "none";
+        updateAudioPill();
+      }
+
+      function startBGM(mode) {
+        const target = mode || "waiting";
+        if (bgmMode === target && bgmTimer) return;
+        stopBGM();
+        if (muted) return;
+        if (!ensureAudio()) return;
+
+        bgmMode = target;
+        bgmStep = 0;
+        updateAudioPill();
+
+        // 溫馨柔和的 Cmaj7 - Am7 - Fmaj7 - Gsus4/G 和弦進行
+        const waitingChords = [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 261.63, 293.66, 392.00]  // Gsus4/G
+        ];
+        const waitingBass = [130.81, 110.00, 87.31, 98.00];
+
+        if (target === "waiting") {
+          const playWaitingStep = function () {
+            if (muted || bgmMode !== "waiting") return;
+            const chordIdx = Math.floor(bgmStep / 4) % waitingChords.length;
+            const noteIdx = bgmStep % 4;
+            const chord = waitingChords[chordIdx];
+
+            if (noteIdx === 0) {
+              playTone(waitingBass[chordIdx], 1.8, "triangle", 0.036, 0);
+              playTone(chord[0], 1.7, "sine", 0.017, 0);
+              playTone(chord[2], 1.7, "sine", 0.013, 0);
+            }
+            playTone(chord[noteIdx] * 2, 0.72, "sine", 0.024, 0);
+            bgmStep += 1;
+          };
+          playWaitingStep();
+          bgmTimer = setInterval(playWaitingStep, 480);
+        } else {
+          // 倒數時切換為微懸疑脈動節奏，最後 5 秒加速
+          const isUrgent = target === "urgent";
+          const pulseNotes = [261.63, 329.63, 392.00, 329.63, 220.00, 261.63, 329.63, 261.63];
+          const pulseBass = [130.81, 110.00, 87.31, 98.00];
+          const intervalMs = isUrgent ? 210 : 320;
+
+          const playCountdownStep = function () {
+            if (muted || (bgmMode !== "countdown" && bgmMode !== "urgent")) return;
+            const note = pulseNotes[bgmStep % pulseNotes.length];
+            const bass = pulseBass[Math.floor(bgmStep / 4) % pulseBass.length];
+            playTone(note, isUrgent ? 0.14 : 0.22, "sine", isUrgent ? 0.038 : 0.028, 0);
+            if (bgmStep % 2 === 0) {
+              playTone(bass, isUrgent ? 0.16 : 0.24, "triangle", isUrgent ? 0.042 : 0.032, 0);
+            }
+            bgmStep += 1;
+          };
+          playCountdownStep();
+          bgmTimer = setInterval(playCountdownStep, intervalMs);
+        }
+      }
+
+      function playRevealFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach(function (f, i) {
+          playTone(f, 0.35, "triangle", 0.1, i * 0.075);
+        });
+      }
+
+      // =========================================================================
+      // 5. 星空粒子背景與金色彩帶特效
+      // =========================================================================
+      let stars = [];
+      let confetti = [];
+
+      function resizeCanvas() {
+        fxCanvas.width = window.innerWidth;
+        fxCanvas.height = window.innerHeight;
+        const count = Math.min(130, Math.floor((window.innerWidth * window.innerHeight) / 12000));
+        stars = Array.from({ length: count }, function () {
+          return {
+            x: Math.random() * fxCanvas.width,
+            y: Math.random() * fxCanvas.height,
+            r: Math.random() * 2 + 0.6,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.016 + 0.006,
+            drift: Math.random() * 0.12 + 0.02
+          };
+        });
+      }
+
+      function spawnConfetti(count) {
+        const colors = ["#fde047", "#f7c948", "#38bdf8", "#fb7185", "#4ade80", "#ffffff"];
+        for (let i = 0; i < count; i++) {
+          confetti.push({
+            x: Math.random() * fxCanvas.width,
+            y: -20 - Math.random() * 140,
+            w: 6 + Math.random() * 9,
+            h: 8 + Math.random() * 12,
+            vx: (Math.random() - 0.5) * 3.4,
+            vy: 2.8 + Math.random() * 4.6,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.22,
+            color: colors[i % colors.length],
+            life: 1
+          });
+        }
+      }
+
+      function animateFX() {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+        // 繪製深邃星空粒子
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.phase += s.speed;
+          s.y += s.drift;
+          if (s.y > fxCanvas.height + 4) {
+            s.y = -4;
+            s.x = Math.random() * fxCanvas.width;
+          }
+          const alpha = 0.22 + ((Math.sin(s.phase) + 1) * 0.5) * 0.72;
+          fxCtx.beginPath();
+          fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          fxCtx.fillStyle = "rgba(255, 244, 198, " + alpha.toFixed(3) + ")";
+          fxCtx.fill();
+        }
+
+        // 繪製金色彩帶
+        confetti = confetti.filter(function (p) {
+          return p.y < fxCanvas.height + 40 && p.life > 0.02;
+        });
+        for (let i = 0; i < confetti.length; i++) {
+          const p = confetti[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.rot += p.vr;
+          p.life *= 0.996;
+          fxCtx.save();
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.rot);
+          fxCtx.globalAlpha = Math.max(0, p.life);
+          fxCtx.fillStyle = p.color;
+          fxCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          fxCtx.restore();
+        }
+
+        requestAnimationFrame(animateFX);
+      }
+
+      // =========================================================================
+      // 6. 遊戲邏輯與畫面切換
+      // =========================================================================
+      function randomizeLayout() {
+        layout = QUESTIONS.map(function () {
+          return Math.random() < 0.5 ? "left" : "right";
+        });
+        layoutPill.textContent = "隨機左右配置 · 已洗牌";
+      }
+
+      function showView(name) {
+        screenName = name;
+        startView.classList.toggle("active", name === "start");
+        gameView.classList.toggle("active", name === "game");
+        endView.classList.toggle("active", name === "end");
+      }
+
+      function clearTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function updateTimerUI() {
+        timerRing.dataset.sec = String(timeLeft);
+        timerRing.style.setProperty("--pct", ((timeLeft / TOTAL_SEC) * 100).toFixed(2) + "%");
+        timerRing.classList.toggle("urgent", phase === "running" && timeLeft <= 5 && timeLeft > 0);
+      }
+
+      function renderQuestion() {
+        clearTimer();
+        phase = "idle";
+        timeLeft = TOTAL_SEC;
+        updateTimerUI();
+
+        const q = QUESTIONS[currentIdx];
+        const answerSide = layout[currentIdx] || "left";
+        const leftName = answerSide === "left" ? q.answer : q.decoy;
+        const rightName = answerSide === "right" ? q.answer : q.decoy;
+
+        progressLabel.textContent = "第 " + (currentIdx + 1) + " / " + QUESTIONS.length + " 關";
+        progressFill.style.width = (((currentIdx + 1) / QUESTIONS.length) * 100).toFixed(2) + "%";
+        questionSub.textContent = q.sub;
+        questionMain.textContent = q.prompt;
+        statusBanner.textContent = "按 Space 開始 20 秒倒數";
+        actionBtn.textContent = "開始倒數";
+
+        nameLeft.textContent = leftName;
+        nameRight.textContent = rightName;
+        noteLeft.innerHTML = "";
+        noteRight.innerHTML = "";
+
+        cardLeft.className = "choice left";
+        cardRight.className = "choice right";
+
+        if (audioUnlocked && !muted) {
+          startBGM("waiting");
+        }
+      }
+
+      function startCountdown() {
+        if (phase !== "idle") return;
+        phase = "running";
+        statusBanner.textContent = "選邊站進行中！";
+        actionBtn.textContent = "立即揭曉";
+        updateTimerUI();
+        playTone(660, 0.12, "sine", 0.08, 0);
+        startBGM("countdown");
+
+        timerId = setInterval(function () {
+          timeLeft -= 1;
+          updateTimerUI();
+          if (timeLeft <= 5 && timeLeft > 0) {
+            startBGM("urgent");
+            playTone(987.77, 0.08, "square", 0.055, 0);
+          }
+          if (timeLeft <= 0) {
+            revealAnswer();
+          }
+        }, 1000);
+      }
+
+      function buildNoteHTML(personName, isCorrect) {
+        if (!isCorrect) {
+          return (
+            '<div class="tag-row">' +
+              '<span class="role-tag tag-decoy">干擾選項</span>' +
+            '</div>' +
+            '<div class="note-text">非創世記第 5 章應許之線</div>'
+          );
+        }
+        const info = BY_NAME[personName];
+        if (!info) return "";
+        return (
+          '<div class="tag-row">' +
+            '<span class="role-tag ' + info.tagClass + '">' + info.tag + '</span>' +
+            '<span class="role-tag tag-line">享壽 ' + info.age + '</span>' +
+          '</div>' +
+          '<div class="note-text">' + info.note + '</div>'
+        );
+      }
+
+      function revealAnswer() {
+        if (phase === "revealed" || phase === "ended") return;
+        clearTimer();
+        phase = "revealed";
+        updateTimerUI();
+
+        const q = QUESTIONS[currentIdx];
+        const answerSide = layout[currentIdx] || "left";
+        const leftIsCorrect = answerSide === "left";
+
+        noteLeft.innerHTML = buildNoteHTML(nameLeft.textContent, leftIsCorrect);
+        noteRight.innerHTML = buildNoteHTML(nameRight.textContent, !leftIsCorrect);
+
+        if (leftIsCorrect) {
+          cardLeft.classList.add("winner", "revealed");
+          cardRight.classList.add("loser", "revealed");
+        } else {
+          cardRight.classList.add("winner", "revealed");
+          cardLeft.classList.add("loser", "revealed");
+        }
+
+        statusBanner.textContent = "正確答案：" + q.answer;
+        actionBtn.textContent = currentIdx < QUESTIONS.length - 1 ? "下一題" : "查看總回顧";
+
+        stopBGM();
+        playRevealFanfare();
+        spawnConfetti(100);
+
+        setTimeout(function () {
+          if (phase === "revealed" && !muted) {
+            startBGM("waiting");
+          }
+        }, 1200);
+      }
+
+      function renderSummary() {
+        summaryGrid.innerHTML = LINEAGE.map(function (p) {
+          return (
+            '<div class="sum-card">' +
+              '<div class="sum-gen">第 ' + p.gen + ' 代</div>' +
+              '<div class="sum-name">' + p.name + '</div>' +
+              '<div class="sum-meta">' +
+                '<span class="sum-badge ' + p.tagClass + '">' + p.tag + '</span>' +
+                '<span class="sum-badge tag-line">' + p.age + '</span>' +
+              '</div>' +
+              '<div class="sum-desc">' + p.note + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function nextQuestion() {
+        clearTimer();
+        if (currentIdx < QUESTIONS.length - 1) {
+          currentIdx += 1;
+          showView("game");
+          renderQuestion();
+        } else {
+          phase = "ended";
+          renderSummary();
+          showView("end");
+          actionBtn.textContent = "重新開始";
+          startBGM("waiting");
+          spawnConfetti(150);
+        }
+      }
+
+      function restartGame() {
+        clearTimer();
+        randomizeLayout();
+        currentIdx = 0;
+        showView("game");
+        renderQuestion();
+      }
+
+      function toggleMute() {
+        muted = !muted;
+        muteBtn.textContent = muted ? "音效：關" : "音效：開";
+        if (muted) {
+          stopBGM();
+        } else {
+          ensureAudio();
+          if (phase === "running") {
+            startBGM(timeLeft <= 5 ? "urgent" : "countdown");
+          } else {
+            startBGM("waiting");
+          }
+        }
+        updateAudioPill();
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(function () {});
+          } else {
+            document.exitFullscreen().catch(function () {});
+          }
+        } catch (err) {
+          // 忽略部分 iframe 不支援全螢幕的例外
+        }
+      }
+
+      // =========================================================================
+      // 7. 事件監聽與鍵盤快捷鍵
+      // =========================================================================
+      startBtn.addEventListener("click", function () {
+        ensureAudio();
+        restartGame();
+        startCountdown();
+      });
+
+      actionBtn.addEventListener("click", function () {
+        ensureAudio();
+        if (screenName === "start") {
+          restartGame();
+          startCountdown();
+        } else if (phase === "idle") {
+          startCountdown();
+        } else if (phase === "running") {
+          revealAnswer();
+        } else if (phase === "revealed") {
+          nextQuestion();
+        } else {
+          restartGame();
+        }
+      });
+
+      nextBtn.addEventListener("click", function () {
+        ensureAudio();
+        if (screenName === "game") {
+          nextQuestion();
+        }
+      });
+
+      muteBtn.addEventListener("click", toggleMute);
+      fsBtn.addEventListener("click", toggleFullscreen);
+      restartBtn.addEventListener("click", function () {
+        ensureAudio();
+        restartGame();
+      });
+
+      cardLeft.addEventListener("click", function () {
+        if (screenName === "game" && phase === "running") revealAnswer();
+      });
+
+      cardRight.addEventListener("click", function () {
+        if (screenName === "game" && phase === "running") revealAnswer();
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (!audioUnlocked && !muted) {
+          ensureAudio();
+          if (screenName === "start" || phase === "idle" || phase === "ended") {
+            startBGM("waiting");
+          }
+        }
+
+        if (e.code === "Space" || e.code === "Enter") {
+          e.preventDefault();
+          if (screenName === "start") {
+            restartGame();
+            startCountdown();
+          } else {
+            actionBtn.click();
+          }
+        } else if (e.code === "KeyN" || e.code === "ArrowRight") {
+          if (screenName === "game") {
+            e.preventDefault();
+            nextQuestion();
+          }
+        } else if (e.code === "KeyM") {
+          toggleMute();
+        } else if (e.code === "KeyF") {
+          toggleFullscreen();
+        } else if (e.code === "KeyR") {
+          ensureAudio();
+          restartGame();
+        }
+      });
+
+      window.addEventListener("pointerdown", function () {
+        if (!audioUnlocked && !muted) {
+          ensureAudio();
+          if (screenName === "start" || phase === "idle" || phase === "ended") {
+            startBGM("waiting");
+          }
+        }
+      }, { once: true });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      window.onload = function () {
+        resizeCanvas();
+        randomizeLayout();
+        updateAudioPill();
+        animateFX();
+      };
+    })();
+  </script>
+</body>
+</html>

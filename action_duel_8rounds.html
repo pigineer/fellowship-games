@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>極限動作對決：易 vs 難（8 關升級版）｜LED Wall</title>
+  <style>
+    :root {
+      --bg-0: #050814;
+      --bg-1: #0b1428;
+      --panel: rgba(14, 24, 46, 0.84);
+      --border: rgba(247, 201, 72, 0.28);
+      --border-soft: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #a8b9d8;
+      --gold: #f7c948;
+      --gold-bright: #fde047;
+      --left-color: #38bdf8;
+      --right-color: #fb7185;
+      --easy: #10b981;
+      --hard: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 16%, #16274d 0%, var(--bg-1) 48%, var(--bg-0) 100%);
+      color: var(--text);
+      font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100vh;
+      padding: 18px 34px 16px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 14px;
+    }
+
+    /* 頂部資訊列 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 22px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #f59e0b, #fde047);
+      color: #091021;
+      font-weight: 900;
+      font-size: 15px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #fff;
+    }
+
+    .meta-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-audio {
+      color: var(--gold-bright);
+      border-color: rgba(247, 201, 72, 0.4);
+      background: rgba(247, 201, 72, 0.12);
+    }
+
+    /* 主舞台容器 */
+    .screen {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 26px;
+      padding: 22px 32px;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+    }
+
+    .view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .view.active {
+      display: flex;
+      animation: fadeIn 0.28s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 開始畫面 */
+    .start-center {
+      margin: auto;
+      text-align: center;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .start-kicker {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.14em;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(247, 201, 72, 0.12);
+      border: 1px solid rgba(247, 201, 72, 0.35);
+    }
+
+    .start-center h1 {
+      font-size: clamp(42px, 4.8vw, 72px);
+      font-weight: 900;
+      line-height: 1.16;
+      background: linear-gradient(90deg, #ffffff 0%, #fde047 52%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .start-center p {
+      font-size: clamp(20px, 2vw, 25px);
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+
+    .btn-primary {
+      margin-top: 8px;
+      background: linear-gradient(135deg, #f59e0b, #fde047);
+      color: #0b1020;
+      border: none;
+      border-radius: 18px;
+      padding: 18px 50px;
+      font-size: 28px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 12px 34px rgba(247, 201, 72, 0.32);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: scale(1.03);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* 遊戲頂部進度與圓形倒數器 */
+    .game-header {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-label {
+      font-size: 20px;
+      color: #e2e8f0;
+      font-weight: 900;
+    }
+
+    .diff-badge {
+      font-size: 14px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f43f5e, #fb923c);
+      color: #fff;
+      letter-spacing: 0.06em;
+      box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
+    }
+
+    .progress-track {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--left-color), var(--gold), var(--right-color));
+      transition: width 0.35s ease;
+    }
+
+    .timer-ring {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--text);
+      background: conic-gradient(var(--gold) var(--pct, 100%), rgba(255, 255, 255, 0.14) 0);
+      position: relative;
+      box-shadow: 0 0 24px rgba(247, 201, 72, 0.28);
+      transition: transform 0.2s ease;
+    }
+
+    .timer-ring.urgent {
+      background: conic-gradient(#ef4444 var(--pct, 100%), rgba(255, 255, 255, 0.14) 0);
+      box-shadow: 0 0 32px rgba(239, 68, 68, 0.65);
+      animation: pulseUrgent 0.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .timer-ring::after {
+      content: attr(data-sec);
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      background: #0b1326;
+      display: grid;
+      place-items: center;
+    }
+
+    .status-banner {
+      text-align: right;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    /* 題目區 */
+    .question-box {
+      text-align: center;
+      margin: 4px 0 8px;
+    }
+
+    .question-sub {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .question-main {
+      font-size: clamp(32px, 3.6vw, 52px);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    /* 左右動作對決大卡片 */
+    .choices {
+      width: 100%;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .choice {
+      position: relative;
+      border-radius: 24px;
+      padding: 24px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease;
+    }
+
+    .choice.left {
+      background: linear-gradient(155deg, rgba(14, 165, 233, 0.28), rgba(10, 20, 44, 0.92));
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 14px 36px rgba(14, 165, 233, 0.18);
+    }
+
+    .choice.right {
+      background: linear-gradient(155deg, rgba(244, 63, 94, 0.28), rgba(16, 18, 40, 0.92));
+      border-color: rgba(251, 113, 133, 0.55);
+      box-shadow: 0 14px 36px rgba(244, 63, 94, 0.18);
+    }
+
+    .choice:hover:not(.revealed) {
+      transform: translateY(-4px) scale(1.012);
+    }
+
+    .side-tag {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 14px;
+      padding: 4px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .choice-name {
+      font-size: clamp(32px, 3.2vw, 48px);
+      font-weight: 900;
+      line-height: 1.32;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      max-width: 96%;
+    }
+
+    .reveal-note {
+      margin-top: 20px;
+      width: 94%;
+      padding: 14px 20px;
+      border-radius: 16px;
+      background: rgba(6, 10, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      animation: popUp 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .choice.revealed .reveal-note {
+      display: flex;
+    }
+
+    .role-tag {
+      display: inline-block;
+      align-self: center;
+      font-size: 17px;
+      font-weight: 900;
+      padding: 5px 16px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-easy {
+      background: linear-gradient(135deg, #10b981, #34d399);
+      color: #052e16;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+    }
+
+    .tag-hard {
+      background: linear-gradient(135deg, #f43f5e, #fb923c);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(244, 63, 94, 0.45);
+    }
+
+    .note-text {
+      font-size: clamp(17px, 1.5vw, 22px);
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.4;
+    }
+
+    .choice.is-easy {
+      border-color: #34d399;
+      box-shadow: 0 0 38px rgba(16, 185, 129, 0.38), inset 0 0 22px rgba(16, 185, 129, 0.14);
+      transform: scale(1.015);
+    }
+
+    .choice.is-hard {
+      border-color: #fb923c;
+      box-shadow: 0 0 42px rgba(244, 63, 94, 0.45), inset 0 0 26px rgba(251, 146, 60, 0.18);
+      transform: scale(1.022);
+      z-index: 3;
+    }
+
+    /* 結尾 4x2 挑戰總回顧 */
+    .summary-grid {
+      width: 100%;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+      min-height: 0;
+    }
+
+    .sum-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.08), rgba(10, 18, 36, 0.88));
+      border: 1px solid rgba(247, 201, 72, 0.32);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .sum-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sum-round {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .sum-level {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+    }
+
+    .sum-row {
+      font-size: 13.5px;
+      line-height: 1.38;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      padding: 6px 9px;
+      border-left: 3px solid transparent;
+    }
+
+    .sum-row.easy { border-left-color: #34d399; }
+    .sum-row.hard { border-left-color: #fb7185; }
+
+    .sum-label {
+      font-weight: 900;
+      margin-right: 4px;
+    }
+    .sum-row.easy .sum-label { color: #6ee7b7; }
+    .sum-row.hard .sum-label { color: #fda4af; }
+
+    /* 底部操作列 */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 10px 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .footer b { color: var(--gold-bright); }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #f59e0b, #fde047);
+      color: #0b1020;
+      border-color: transparent;
+      font-weight: 900;
+    }
+
+    .btn-accent:hover {
+      background: linear-gradient(135deg, #fbbf24, #fef08a);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="stage">
+    <!-- 頂部狀態列 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">8 關升級版</span>
+        <div class="title">極限動作對決：易 vs 難（8 關升級版）</div>
+      </div>
+      <div class="meta-pills">
+        <span class="pill pill-audio" id="audioPill">點擊/按鍵啟動音樂</span>
+        <span class="pill" id="layoutPill">隨機左右配置</span>
+        <span class="pill">每題 20 秒</span>
+      </div>
+    </header>
+
+    <!-- 主畫面 -->
+    <main class="screen">
+      <!-- 1. 開始畫面 -->
+      <section class="view active" id="startView">
+        <div class="start-center">
+          <div class="start-kicker">30-40 人團契聚會 • 實體動作大對決</div>
+          <h1>極限動作對決<br />易 vs 難（8 關升級版）</h1>
+          <p>
+            每一關左右都會隨機出現一個<strong>「容易動作」</strong>與一個<strong>「困難動作」</strong>。<br />
+            限時 <strong>20 秒</strong>，請立即選定陣營並完成指定動作，難度一關比一關刺激！
+          </p>
+          <button class="btn-primary" id="startBtn">▶ 開始遊戲（Space）</button>
+        </div>
+      </section>
+
+      <!-- 2. 遊戲畫面 -->
+      <section class="view" id="gameView">
+        <div class="game-header">
+          <div class="progress-wrap">
+            <div class="progress-row">
+              <div class="progress-label" id="progressLabel">第 1 / 8 關</div>
+              <span class="diff-badge" id="diffBadge">暖身級</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+          <div class="timer-ring" id="timerRing" data-sec="20" style="--pct: 100%;"></div>
+          <div class="status-banner" id="statusBanner">按 Space 開始 20 秒倒數</div>
+        </div>
+
+        <div class="question-box">
+          <div class="question-sub" id="questionSub">選邊站並現場完成動作！</div>
+          <div class="question-main" id="questionMain">哪一邊是安全牌？哪一邊是高難度挑戰？</div>
+        </div>
+
+        <div class="choices">
+          <div class="choice left" id="cardLeft">
+            <div class="side-tag">◀ LEFT · 左邊</div>
+            <div class="choice-name" id="nameLeft">動作 A</div>
+            <div class="reveal-note" id="noteLeft"></div>
+          </div>
+          <div class="choice right" id="cardRight">
+            <div class="side-tag">RIGHT · 右邊 ▶</div>
+            <div class="choice-name" id="nameRight">動作 B</div>
+            <div class="reveal-note" id="noteRight"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 結尾 4x2 總回顧 -->
+      <section class="view" id="endView">
+        <div class="question-box">
+          <div class="question-sub">8 關全數挑戰完成！</div>
+          <div class="question-main">極限動作對決總回顧</div>
+        </div>
+        <div class="summary-grid" id="summaryGrid"></div>
+      </section>
+    </main>
+
+    <!-- 底部控場列 -->
+    <footer class="footer">
+      <div>快捷鍵：<b>Space/Enter</b> 開始倒數/揭曉/下一題 · <b>N/→</b> 下一題 · <b>M</b> 靜音 · <b>F</b> 全螢幕 · <b>R</b> 重新開始</div>
+      <div class="controls">
+        <button class="btn btn-accent" id="actionBtn">開始倒數</button>
+        <button class="btn" id="nextBtn">下一題</button>
+        <button class="btn" id="muteBtn">音效：開</button>
+        <button class="btn" id="fsBtn">全螢幕</button>
+        <button class="btn" id="restartBtn">重新開始</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================================
+      // 1. 8 關漸進難度題庫（每關 1 個容易動作 + 1 個困難動作）
+      // =========================================================================
+      const ROUNDS = [
+        {
+          round: 1,
+          level: "暖身級",
+          easy: { text: "雙手高舉過頭拍掌 3 下", tip: "安全牌｜人人輕鬆做到" },
+          hard: { text: "單手順時針畫圈，同時另一手摸鼻尖", tip: "手腳協調｜注意不要跟著同一方向轉" }
+        },
+        {
+          round: 2,
+          level: "輕量級",
+          easy: { text: "雙手叉腰，點頭 5 下", tip: "安全牌｜節奏穩定" },
+          hard: { text: "單腳站立 10 秒，雙手平舉", tip: "初階平衡｜腳掌不可落地" }
+        },
+        {
+          round: 3,
+          level: "趣味級",
+          easy: { text: "左右擺動肩膀 6 下", tip: "安全牌｜放鬆熱身" },
+          hard: { text: "右手摸左耳，左手摸右肩，快速互換 3 次", tip: "交叉協調｜手忙腳亂陷阱" }
+        },
+        {
+          round: 4,
+          level: "進階級",
+          easy: { text: "原地輕踏步 10 下", tip: "安全牌｜維持節奏" },
+          hard: { text: "雙手同時在空中寫自己的名字（左右鏡像）", tip: "大腦當機｜不可停頓" }
+        },
+        {
+          round: 5,
+          level: "平衡級",
+          easy: { text: "雙腳併攏踮腳尖 5 秒", tip: "安全牌｜穩住重心" },
+          hard: { text: "閉眼單腳站立 10 秒，不可扶物", tip: "進階平衡｜失去視覺參考非常難" }
+        },
+        {
+          round: 6,
+          level: "肌耐力級",
+          easy: { text: "雙手平舉畫小圈 10 秒", tip: "安全牌｜輕鬆伸展" },
+          hard: { text: "標準半蹲（深蹲姿勢）維持 15 秒不起身", tip: "腿部耐力｜大腿必須平行地面" }
+        },
+        {
+          round: 7,
+          level: "高難協調級",
+          easy: { text: "雙手合十向前伸展 5 秒", tip: "安全牌｜舒展背部" },
+          hard: { text: "一手拍頭頂，一手揉肚子，每 3 秒互換一次", tip: "左右腦大作戰｜節奏不可亂" }
+        },
+        {
+          round: 8,
+          level: "終極魔王級",
+          easy: { text: "微笑並大聲說出「哈利路亞」3 次", tip: "安全牌｜全場氣氛擔當" },
+          hard: { text: "單腳閉眼深蹲 5 秒，或雙手不同節奏畫正方形與三角形", tip: "魔王級挑戰｜能撐過就是全場 MVP" }
+        }
+      ];
+
+      const TOTAL_SEC = 20;
+
+      // =========================================================================
+      // 2. DOM 綁定
+      // =========================================================================
+      const fxCanvas = document.getElementById("fxCanvas");
+      const fxCtx = fxCanvas.getContext("2d");
+
+      const startView = document.getElementById("startView");
+      const gameView = document.getElementById("gameView");
+      const endView = document.getElementById("endView");
+
+      const audioPill = document.getElementById("audioPill");
+      const layoutPill = document.getElementById("layoutPill");
+
+      const progressLabel = document.getElementById("progressLabel");
+      const diffBadge = document.getElementById("diffBadge");
+      const progressFill = document.getElementById("progressFill");
+      const timerRing = document.getElementById("timerRing");
+      const statusBanner = document.getElementById("statusBanner");
+
+      const cardLeft = document.getElementById("cardLeft");
+      const cardRight = document.getElementById("cardRight");
+      const nameLeft = document.getElementById("nameLeft");
+      const nameRight = document.getElementById("nameRight");
+      const noteLeft = document.getElementById("noteLeft");
+      const noteRight = document.getElementById("noteRight");
+
+      const summaryGrid = document.getElementById("summaryGrid");
+
+      const startBtn = document.getElementById("startBtn");
+      const actionBtn = document.getElementById("actionBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const muteBtn = document.getElementById("muteBtn");
+      const fsBtn = document.getElementById("fsBtn");
+      const restartBtn = document.getElementById("restartBtn");
+
+      // =========================================================================
+      // 3. 遊戲狀態
+      // =========================================================================
+      let easySides = []; // 每關 'left' 或 'right'
+      let currentIdx = 0;
+      let screenName = "start"; // start | game | end
+      let phase = "idle"; // idle | running | revealed | ended
+      let timeLeft = TOTAL_SEC;
+      let timerId = null;
+
+      let muted = false;
+      let audioCtx = null;
+      let audioUnlocked = false;
+      let bgmTimer = null;
+      let bgmMode = "none"; // none | waiting | countdown | urgent
+      let bgmStep = 0;
+
+      // =========================================================================
+      // 4. Web Audio API（無外部音檔，完整 try/catch 保護）
+      // =========================================================================
+      function updateAudioPill() {
+        if (muted) {
+          audioPill.textContent = "已靜音";
+        } else if (!audioUnlocked) {
+          audioPill.textContent = "點擊/按鍵啟動音樂";
+        } else if (bgmMode === "urgent") {
+          audioPill.textContent = "♪ 倒數衝刺中";
+        } else if (bgmMode === "countdown") {
+          audioPill.textContent = "♪ 倒數脈動音樂";
+        } else {
+          audioPill.textContent = "等候音樂播放中";
+        }
+      }
+
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          if (audioCtx && !audioUnlocked) {
+            audioUnlocked = true;
+            updateAudioPill();
+          }
+        } catch (err) {
+          return null;
+        }
+        return muted ? null : audioCtx;
+      }
+
+      function playTone(freq, duration, type, gainVal, delay) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const d = duration || 0.14;
+        const t = type || "sine";
+        const g = gainVal || 0.08;
+        const offset = delay || 0;
+        try {
+          const now = ctx.currentTime + offset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = t;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(g, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + d + 0.03);
+        } catch (err) {
+          // 忽略 iframe 音訊例外
+        }
+      }
+
+      function stopBGM() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+        bgmMode = "none";
+        updateAudioPill();
+      }
+
+      function startBGM(mode) {
+        const target = mode || "waiting";
+        if (bgmMode === target && bgmTimer) return;
+        stopBGM();
+        if (muted || !ensureAudio()) return;
+
+        bgmMode = target;
+        bgmStep = 0;
+        updateAudioPill();
+
+        // Cmaj7 - Am7 - Fmaj7 - Gsus4/G
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88],
+          [220.00, 261.63, 329.63, 392.00],
+          [174.61, 220.00, 261.63, 329.63],
+          [196.00, 261.63, 293.66, 392.00]
+        ];
+        const bass = [130.81, 110.00, 87.31, 98.00];
+
+        if (target === "waiting") {
+          const playWait = function () {
+            if (muted || bgmMode !== "waiting") return;
+            const cIdx = Math.floor(bgmStep / 4) % chords.length;
+            const nIdx = bgmStep % 4;
+            const chord = chords[cIdx];
+            if (nIdx === 0) {
+              playTone(bass[cIdx], 1.85, "triangle", 0.034, 0);
+              playTone(chord[0], 1.75, "sine", 0.016, 0);
+              playTone(chord[2], 1.75, "sine", 0.012, 0);
+            }
+            playTone(chord[nIdx] * 2, 0.72, "sine", 0.024, 0);
+            bgmStep += 1;
+          };
+          playWait();
+          bgmTimer = setInterval(playWait, 480);
+        } else {
+          const isUrgent = target === "urgent";
+          const pulse = [261.63, 329.63, 392.00, 329.63, 220.00, 261.63, 329.63, 261.63];
+          const ms = isUrgent ? 210 : 320;
+          const playPulse = function () {
+            if (muted || (bgmMode !== "countdown" && bgmMode !== "urgent")) return;
+            const n = pulse[bgmStep % pulse.length];
+            const b = bass[Math.floor(bgmStep / 4) % bass.length];
+            playTone(n, isUrgent ? 0.14 : 0.22, "sine", isUrgent ? 0.038 : 0.028, 0);
+            if (bgmStep % 2 === 0) {
+              playTone(b, isUrgent ? 0.16 : 0.24, "triangle", isUrgent ? 0.042 : 0.032, 0);
+            }
+            bgmStep += 1;
+          };
+          playPulse();
+          bgmTimer = setInterval(playPulse, ms);
+        }
+      }
+
+      function playRevealFanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+          playTone(f, 0.36, "triangle", 0.1, i * 0.075);
+        });
+      }
+
+      // =========================================================================
+      // 5. 星空粒子與金色彩帶畫布動畫
+      // =========================================================================
+      let stars = [];
+      let confetti = [];
+
+      function resizeCanvas() {
+        fxCanvas.width = window.innerWidth;
+        fxCanvas.height = window.innerHeight;
+        const count = Math.min(130, Math.floor((window.innerWidth * window.innerHeight) / 12000));
+        stars = Array.from({ length: count }, function () {
+          return {
+            x: Math.random() * fxCanvas.width,
+            y: Math.random() * fxCanvas.height,
+            r: Math.random() * 2 + 0.6,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.016 + 0.006,
+            drift: Math.random() * 0.12 + 0.02
+          };
+        });
+      }
+
+      function spawnConfetti(count) {
+        const colors = ["#fde047", "#f7c948", "#38bdf8", "#fb7185", "#34d399", "#ffffff"];
+        for (let i = 0; i < count; i++) {
+          confetti.push({
+            x: Math.random() * fxCanvas.width,
+            y: -20 - Math.random() * 140,
+            w: 6 + Math.random() * 9,
+            h: 8 + Math.random() * 12,
+            vx: (Math.random() - 0.5) * 3.4,
+            vy: 2.8 + Math.random() * 4.6,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.22,
+            color: colors[i % colors.length],
+            life: 1
+          });
+        }
+      }
+
+      function animateFX() {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.phase += s.speed;
+          s.y += s.drift;
+          if (s.y > fxCanvas.height + 4) {
+            s.y = -4;
+            s.x = Math.random() * fxCanvas.width;
+          }
+          const alpha = 0.22 + ((Math.sin(s.phase) + 1) * 0.5) * 0.72;
+          fxCtx.beginPath();
+          fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          fxCtx.fillStyle = "rgba(255, 244, 198, " + alpha.toFixed(3) + ")";
+          fxCtx.fill();
+        }
+
+        confetti = confetti.filter(function (p) {
+          return p.y < fxCanvas.height + 40 && p.life > 0.02;
+        });
+        for (let i = 0; i < confetti.length; i++) {
+          const p = confetti[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.rot += p.vr;
+          p.life *= 0.996;
+          fxCtx.save();
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.rot);
+          fxCtx.globalAlpha = Math.max(0, p.life);
+          fxCtx.fillStyle = p.color;
+          fxCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          fxCtx.restore();
+        }
+
+        requestAnimationFrame(animateFX);
+      }
+
+      // =========================================================================
+      // 6. 遊戲邏輯
+      // =========================================================================
+      function randomizeSides() {
+        easySides = ROUNDS.map(function () {
+          return Math.random() < 0.5 ? "left" : "right";
+        });
+        layoutPill.textContent = "隨機左右配置";
+      }
+
+      function showView(name) {
+        screenName = name;
+        startView.classList.toggle("active", name === "start");
+        gameView.classList.toggle("active", name === "game");
+        endView.classList.toggle("active", name === "end");
+      }
+
+      function clearTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function updateTimerUI() {
+        timerRing.dataset.sec = String(timeLeft);
+        timerRing.style.setProperty("--pct", ((timeLeft / TOTAL_SEC) * 100).toFixed(2) + "%");
+        timerRing.classList.toggle("urgent", phase === "running" && timeLeft <= 5 && timeLeft > 0);
+      }
+
+      function renderRound() {
+        clearTimer();
+        phase = "idle";
+        timeLeft = TOTAL_SEC;
+        updateTimerUI();
+
+        const r = ROUNDS[currentIdx];
+        const easyIsLeft = (easySides[currentIdx] || "left") === "left";
+
+        progressLabel.textContent = "第 " + r.round + " / " + ROUNDS.length + " 關";
+        diffBadge.textContent = r.level;
+        progressFill.style.width = ((r.round / ROUNDS.length) * 100).toFixed(2) + "%";
+        statusBanner.textContent = "按 Space 開始 20 秒倒數";
+        actionBtn.textContent = "開始倒數";
+
+        nameLeft.textContent = easyIsLeft ? r.easy.text : r.hard.text;
+        nameRight.textContent = easyIsLeft ? r.hard.text : r.easy.text;
+        noteLeft.innerHTML = "";
+        noteRight.innerHTML = "";
+
+        cardLeft.className = "choice left";
+        cardRight.className = "choice right";
+
+        if (audioUnlocked && !muted) {
+          startBGM("waiting");
+        }
+      }
+
+      function startCountdown() {
+        if (phase !== "idle") return;
+        phase = "running";
+        statusBanner.textContent = "動作對決進行中！";
+        actionBtn.textContent = "揭曉評分";
+        updateTimerUI();
+        playTone(660, 0.12, "sine", 0.08, 0);
+        startBGM("countdown");
+
+        timerId = setInterval(function () {
+          timeLeft -= 1;
+          updateTimerUI();
+          if (timeLeft <= 5 && timeLeft > 0) {
+            startBGM("urgent");
+            playTone(987.77, 0.08, "square", 0.055, 0);
+          }
+          if (timeLeft <= 0) {
+            revealRound();
+          }
+        }, 1000);
+      }
+
+      function buildTipHTML(isEasy, tipText) {
+        if (isEasy) {
+          return (
+            '<span class="role-tag tag-easy">容易 · 安全牌</span>' +
+            '<div class="note-text">' + tipText + '</div>'
+          );
+        }
+        return (
+          '<span class="role-tag tag-hard">困難 · 高難度挑戰</span>' +
+          '<div class="note-text">' + tipText + '</div>'
+        );
+      }
+
+      function revealRound() {
+        if (phase === "revealed" || phase === "ended") return;
+        clearTimer();
+        phase = "revealed";
+        updateTimerUI();
+
+        const r = ROUNDS[currentIdx];
+        const easyIsLeft = (easySides[currentIdx] || "left") === "left";
+
+        if (easyIsLeft) {
+          noteLeft.innerHTML = buildTipHTML(true, r.easy.tip);
+          noteRight.innerHTML = buildTipHTML(false, r.hard.tip);
+          cardLeft.classList.add("is-easy", "revealed");
+          cardRight.classList.add("is-hard", "revealed");
+        } else {
+          noteLeft.innerHTML = buildTipHTML(false, r.hard.tip);
+          noteRight.innerHTML = buildTipHTML(true, r.easy.tip);
+          cardLeft.classList.add("is-hard", "revealed");
+          cardRight.classList.add("is-easy", "revealed");
+        }
+
+        statusBanner.textContent = "已揭曉！請主持判定過關";
+        actionBtn.textContent = currentIdx < ROUNDS.length - 1 ? "下一題" : "查看總回顧";
+
+        stopBGM();
+        playRevealFanfare();
+        spawnConfetti(105);
+
+        setTimeout(function () {
+          if (phase === "revealed" && !muted) {
+            startBGM("waiting");
+          }
+        }, 1200);
+      }
+
+      function renderSummary() {
+        summaryGrid.innerHTML = ROUNDS.map(function (r) {
+          return (
+            '<div class="sum-card">' +
+              '<div class="sum-head">' +
+                '<span class="sum-round">第 ' + r.round + ' 關</span>' +
+                '<span class="sum-level">' + r.level + '</span>' +
+              '</div>' +
+              '<div class="sum-row easy"><span class="sum-label">易：</span>' + r.easy.text + '</div>' +
+              '<div class="sum-row hard"><span class="sum-label">難：</span>' + r.hard.text + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function nextRound() {
+        clearTimer();
+        if (currentIdx < ROUNDS.length - 1) {
+          currentIdx += 1;
+          showView("game");
+          renderRound();
+        } else {
+          phase = "ended";
+          renderSummary();
+          showView("end");
+          actionBtn.textContent = "重新開始";
+          startBGM("waiting");
+          spawnConfetti(150);
+        }
+      }
+
+      function restartGame() {
+        clearTimer();
+        randomizeSides();
+        currentIdx = 0;
+        showView("game");
+        renderRound();
+      }
+
+      function toggleMute() {
+        muted = !muted;
+        muteBtn.textContent = muted ? "音效：關" : "音效：開";
+        if (muted) {
+          stopBGM();
+        } else {
+          ensureAudio();
+          if (phase === "running") {
+            startBGM(timeLeft <= 5 ? "urgent" : "countdown");
+          } else {
+            startBGM("waiting");
+          }
+        }
+        updateAudioPill();
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(function () {});
+          } else {
+            document.exitFullscreen().catch(function () {});
+          }
+        } catch (err) {
+          // 忽略部分環境不支援全螢幕的例外
+        }
+      }
+
+      // =========================================================================
+      // 7. 事件監聽與鍵盤快捷鍵
+      // =========================================================================
+      startBtn.addEventListener("click", function () {
+        ensureAudio();
+        restartGame();
+        startCountdown();
+      });
+
+      actionBtn.addEventListener("click", function () {
+        ensureAudio();
+        if (screenName === "start") {
+          restartGame();
+          startCountdown();
+        } else if (phase === "idle") {
+          startCountdown();
+        } else if (phase === "running") {
+          revealRound();
+        } else if (phase === "revealed") {
+          nextRound();
+        } else {
+          restartGame();
+        }
+      });
+
+      nextBtn.addEventListener("click", function () {
+        ensureAudio();
+        if (screenName === "game") {
+          nextRound();
+        }
+      });
+
+      muteBtn.addEventListener("click", toggleMute);
+      fsBtn.addEventListener("click", toggleFullscreen);
+      restartBtn.addEventListener("click", function () {
+        ensureAudio();
+        restartGame();
+      });
+
+      cardLeft.addEventListener("click", function () {
+        if (screenName === "game" && phase === "running") revealRound();
+      });
+
+      cardRight.addEventListener("click", function () {
+        if (screenName === "game" && phase === "running") revealRound();
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (!audioUnlocked && !muted) {
+          ensureAudio();
+          if (screenName === "start" || phase === "idle" || phase === "ended") {
+            startBGM("waiting");
+          }
+        }
+
+        if (e.code === "Space" || e.code === "Enter") {
+          e.preventDefault();
+          if (screenName === "start") {
+            restartGame();
+            startCountdown();
+          } else {
+            actionBtn.click();
+          }
+        } else if (e.code === "KeyN" || e.code === "ArrowRight") {
+          if (screenName === "game") {
+            e.preventDefault();
+            nextRound();
+          }
+        } else if (e.code === "KeyM") {
+          toggleMute();
+        } else if (e.code === "KeyF") {
+          toggleFullscreen();
+        } else if (e.code === "KeyR") {
+          ensureAudio();
+          restartGame();
+        }
+      });
+
+      window.addEventListener("pointerdown", function () {
+        if (!audioUnlocked && !muted) {
+          ensureAudio();
+          if (screenName === "start" || phase === "idle" || phase === "ended") {
+            startBGM("waiting");
+          }
+        }
+      }, { once: true });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      window.onload = function () {
+        resizeCanvas();
+        randomizeSides();
+        updateAudioPill();
+        animateFX();
+      };
+    })();
+  </script>
+</body>
+</html>

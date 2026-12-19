@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>團契聚會遊戲大廳｜LED Wall 選邊站</title>
+  <style>
+    :root {
+      --bg-0: #060913;
+      --bg-1: #0d1528;
+      --panel: rgba(16, 26, 48, 0.86);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f4f7ff;
+      --muted: #9fb0d0;
+      --gold: #f7c948;
+      --blue: #38bdf8;
+      --rose: #fb7185;
+      --green: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 18%, #152447 0%, var(--bg-1) 48%, var(--bg-0) 100%);
+      color: var(--text);
+      font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    }
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      padding: 28px 48px 24px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 24px;
+    }
+
+    header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #f59e0b, #f7c948);
+      color: #0b1020;
+      font-weight: 800;
+      font-size: 16px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+    }
+
+    h1 {
+      font-size: clamp(38px, 4.2vw, 60px);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      background: linear-gradient(90deg, #ffffff, var(--gold), #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 20px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 26px;
+      padding: 28px 34px;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover, .card:focus-visible {
+      transform: translateY(-4px) scale(1.01);
+      outline: none;
+    }
+
+    .card.c1:hover { border-color: var(--gold); box-shadow: 0 14px 36px rgba(247, 201, 72, 0.22); }
+    .card.c2:hover { border-color: var(--blue); box-shadow: 0 14px 36px rgba(56, 189, 248, 0.22); }
+    .card.c3:hover { border-color: var(--rose); box-shadow: 0 14px 36px rgba(251, 113, 133, 0.22); }
+    .card.c4:hover { border-color: var(--green); box-shadow: 0 14px 36px rgba(74, 222, 128, 0.22); }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .key-hint {
+      font-size: 16px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--gold);
+      border: 1px solid var(--border);
+    }
+
+    .meta {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .card h2 {
+      font-size: clamp(28px, 2.8vw, 42px);
+      font-weight: 900;
+      margin: 12px 0 8px;
+      line-height: 1.2;
+    }
+
+    .card p {
+      font-size: 19px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .cta {
+      margin-top: 16px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 24px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: rgba(255, 255, 255, 0.16); }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <header>
+      <span class="badge">團契集體遊戲 · 16:9 LED Wall</span>
+      <h1>終極選邊站：遊戲大廳</h1>
+      <div class="subtitle">點選卡片或按鍵盤數字鍵 1–4 立即進入遊戲</div>
+    </header>
+
+    <main class="grid">
+      <a class="card c1" href="davidic_dynasty_kings.html" id="game1">
+        <div>
+          <div class="card-top">
+            <span class="key-hint">按鍵 1</span>
+            <span class="meta">21 關 · 歷史接力</span>
+          </div>
+          <h2>大衛王朝：估下一任王</h2>
+          <p>從大衛王出發直落南國猶大亡國，揭曉時附聖經「正／惡／特點」總評。</p>
+        </div>
+        <div class="cta">進入遊戲 →</div>
+      </a>
+
+      <a class="card c2" href="adam_to_noah.html" id="game2">
+        <div>
+          <div class="card-top">
+            <span class="key-hint">按鍵 2</span>
+            <span class="meta">9 關 · 創世記 5 章</span>
+          </div>
+          <h2>創世家譜：由亞當到挪亞</h2>
+          <p>沿著應許之線一路猜到第 10 代挪亞，含享壽歲數、經文特點與等候音樂。</p>
+        </div>
+        <div class="cta">進入遊戲 →</div>
+      </a>
+
+      <a class="card c3" href="action_duel_8rounds.html" id="game3">
+        <div>
+          <div class="card-top">
+            <span class="key-hint">按鍵 3</span>
+            <span class="meta">8 關 · 實體挑戰</span>
+          </div>
+          <h2>極限動作對決：易 vs 難</h2>
+          <p>左右永遠一易一難、難度逐關升級，炒熱 30–40 人全場氣氛。</p>
+        </div>
+        <div class="cta">進入遊戲 →</div>
+      </a>
+
+      <a class="card c4" href="bible_names_12rounds.html" id="game4">
+        <div>
+          <div class="card-top">
+            <span class="key-hint">按鍵 4</span>
+            <span class="meta">12 關 · 原意考驗</span>
+          </div>
+          <h2>聖經名號：真假原意對決</h2>
+          <p>從「耶和華以勒」到「和散那」，辨別正確翻譯與常見混淆陷阱。</p>
+        </div>
+        <div class="cta">進入遊戲 →</div>
+      </a>
+    </main>
+
+    <footer>
+      <div>快捷鍵：<b>1–4</b> 開啟對應遊戲 · <b>F</b> 切換全螢幕</div>
+      <button class="btn" id="fsBtn">全螢幕</button>
+    </footer>
+  </div>
+
+  <script>
+    const fsBtn = document.getElementById("fsBtn");
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+    fsBtn.addEventListener("click", toggleFullscreen);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Digit1" || e.code === "Numpad1") document.getElementById("game1").click();
+      else if (e.code === "Digit2" || e.code === "Numpad2") document.getElementById("game2").click();
+      else if (e.code === "Digit3" || e.code === "Numpad3") document.getElementById("game3").click();
+      else if (e.code === "Digit4" || e.code === "Numpad4") document.getElementById("game4").click();
+      else if (e.code === "KeyF") toggleFullscreen();
+    });
+  </script>
+</body>
+</html>
